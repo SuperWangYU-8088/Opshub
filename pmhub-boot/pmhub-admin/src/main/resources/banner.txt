@@ -1,0 +1,3 @@
+OpsHub - 运维协作与变更管理平台
+Application Version: ${laigeoffer.version}
+Spring Boot Version: ${spring-boot.version}
