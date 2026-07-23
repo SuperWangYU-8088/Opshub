@@ -23,14 +23,28 @@ OpsHub 第一版只解决六类问题：
 
 | 项目 | 状态 | 说明 |
 |---|---|---|
-| 单体后端 | 已保留 | Spring Boot 应用，默认端口 5010 |
-| 单体前端 | 已完成第一阶段构建 | Node.js 16.20.2 + Vue 2 + Element UI，默认端口 1024 |
-| 项目与任务 | 已完成菜单语义调整 | 页面内部字段文案将在下一步继续整理 |
+| 单体后端 | 已部署并验收 | Spring Boot 应用，仅监听服务器 `127.0.0.1:5010` |
+| 单体前端 | 已部署并验收 | Node.js 16.20.2 构建，Nginx 对外提供服务 |
+| 项目与任务 | 已完成菜单和工作台语义调整 | 应用、工单、审批、文档和审计入口已完成验收 |
 | Flowable 审批 | 已有完整实现 | 可配置审批模型、表单、部署和待办 |
-| 权限与审计 | 已有完整实现 | 用户、角色、菜单、登录日志和操作日志 |
+| 权限与审计 | 已完成三类账号验收 | 管理员、变更审批人和普通运维成员菜单相互隔离 |
 | 微服务版 | 完整保留 | 暂作为参考实现，不作为第一版部署目标 |
-| 菜单收敛 | 已完成代码与 SQL | 已隐藏开发工具等入口，数据库执行前先备份 |
+| 菜单收敛 | 已完成生产升级 | 升级 SQL 已在备份后执行，并通过两次执行验证幂等性 |
 | 运维字段扩展 | 暂不实施 | 第一阶段复用现有字段，避免修改 Java |
+
+### 2.1 已部署环境
+
+2026-07-23 已在 `192.168.5.15` 完成阶段一、阶段二和阶段三的部署与验收：
+
+- 访问地址：`http://192.168.5.15:18080`
+- 当前版本：`/opt/opshub/releases/20260723-215500`
+- 后端服务：`opshub.service`
+- Redis 容器：`opshub-redis`
+- 最终数据库备份：`/opt/opshub/backups/opshub-post-deploy-20260723-220337.sql.gz`
+- 三类账号凭据仅保存在服务器 `/root/opshub-credentials.txt`，文件权限为 `600`
+- Swagger 和 Druid 外部入口均已关闭
+
+完整环境准备、数据库升级、服务发布、登录验收、附件验证、排错和回滚记录见 [服务器部署归档](docs/deployment/README.md)。仓库不保存生产密码、Token 密钥和数据库凭据。
 
 ## 3. 功能映射
 
@@ -353,10 +367,10 @@ npm run build:prod
 
 ~~~nginx
 server {
-    listen 80;
+    listen 18080;
     server_name _;
 
-    root /opt/opshub/web;
+    root /opt/opshub/current/web;
     index index.html;
 
     location / {
@@ -375,20 +389,28 @@ server {
 
 不要将 MySQL、Redis、Druid、Swagger 或 Actuator 管理端点直接暴露到公网。
 
-## 11. 生产部署目录建议
+## 11. 生产部署目录
 
 ~~~text
 /opt/opshub
-├── app
-│   └── pmhub-admin.jar
-├── web
-│   └── 前端 dist 内容
-├── config
-├── logs
-├── upload
-├── backup
-└── scripts
+├── releases
+│   └── 20260723-215500
+│       ├── opshub.jar
+│       ├── web
+│       ├── docker-compose.redis.yml
+│       └── health-check.sh
+├── current -> releases/20260723-215500
+├── shared
+│   ├── opshub.env
+│   ├── upload
+│   ├── logs
+│   └── redis/data
+└── backups
+    ├── opshub-baseline-*.sql.gz
+    └── opshub-post-deploy-*.sql.gz
 ~~~
+
+`current` 软链接用于原子切换版本，`shared` 保存跨版本数据和仅限服务器读取的环境变量，`backups` 保存升级前后数据库备份。systemd 配置位于 `/etc/systemd/system/opshub.service`，Nginx 配置位于 `/etc/nginx/conf.d/opshub.conf`。
 
 至少需要准备以下运维流程：
 
@@ -439,7 +461,7 @@ server {
 - 验证用户不能编辑或删除自己未参与的应用和工单。
 - 开启数据库、附件和配置备份，并定期恢复演练。
 
-微服务版中的 Redis 清空接口、硬编码 Token 密钥和测试数据库凭据属于已知风险，在完成安全修复前不得暴露到公网。
+已移除微服务版对 Redis 清空方法的外部调用入口，Token 密钥、测试数据库凭据和 Nacos 密码均改为环境变量注入。微服务版仍未完成完整生产加固，在解决跨库查询、网关透传、服务权限和容器网络暴露问题前不得直接发布到公网。
 
 ## 14. OpsHub 改造顺序
 
@@ -478,6 +500,8 @@ OpsHub 自身保持为协作、审批和审计中心，不直接承担监控采�
 | 单体版说明 | pmhub-boot/README.md |
 | 单体前端说明 | pmhub-boot/pmhub-ui/README.md |
 | 第一阶段完整实施文档 | docs/phase-1/README.md |
+| 一、二、三阶段服务器部署归档 | docs/deployment/README.md |
+| 第三阶段验收截图索引 | docs/phase-3/README.md |
 | 菜单升级脚本 | pmhub-boot/sql/opshub_menu_phase1.sql |
 | 菜单回滚脚本 | pmhub-boot/sql/opshub_menu_phase1_rollback.sql |
 | 微服务前端说明 | pmhub-ui/README.md |

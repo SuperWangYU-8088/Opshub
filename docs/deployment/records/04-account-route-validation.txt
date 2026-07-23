@@ -1,0 +1,28 @@
+OpsHub account and route validation - 2026-07-23
+
+admin:
+  login=200
+  getInfo=200
+  getRouters=200
+  system user API=200
+  visible validation applications=1
+  visible menus=application, ticket, approval, documents, audit, users, settings
+
+ops_approver:
+  login=200
+  getInfo=200
+  getRouters=200
+  system user API=403
+  visible validation applications=1
+  visible menus=application, ticket, approval, documents
+
+ops_member:
+  login=200
+  getInfo=200
+  getRouters=200
+  system user API=403
+  visible validation applications=1
+  visible menus=application, ticket, documents
+
+Browser UI verification completed for all three accounts.
+Passwords are stored only in /root/opshub-credentials.txt on the server.

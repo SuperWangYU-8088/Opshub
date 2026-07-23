@@ -50,6 +50,8 @@ nbdist/
 application-prod.yml
 
 # Runtime data
+runtime/
+backup/
 logs/
 upload/
 **/logs/

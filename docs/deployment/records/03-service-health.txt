@@ -1,0 +1,26 @@
+OpsHub service health - 2026-07-23
+
+CURRENT_RELEASE=/opt/opshub/releases/20260723-215500
+SERVICE=active
+REDIS=healthy
+FIREWALL_18080=yes
+SELINUX=Enforcing
+httpd_can_network_connect=on
+
+Listening ports:
+127.0.0.1:5010  Java
+127.0.0.1:6381  opshub-redis
+0.0.0.0:18080   Nginx
+
+HTTP checks:
+HTTP_ROOT=200
+HTTP_CAPTCHA=200
+HTTP_SWAGGER=404
+HTTP_DRUID=404
+
+Secret file modes:
+/opt/opshub/shared/opshub.env = 600 root:root
+/root/opshub-credentials.txt = 600 root:root
+
+Health script:
+OpsHub health check passed: http://127.0.0.1:18080

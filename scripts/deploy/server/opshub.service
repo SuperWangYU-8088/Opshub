@@ -1,0 +1,26 @@
+[Unit]
+Description=OpsHub Operations Collaboration Platform
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=opshub
+Group=opshub
+EnvironmentFile=/opt/opshub/shared/opshub.env
+WorkingDirectory=/opt/opshub/current
+ExecStart=/usr/bin/java -Xms256m -Xmx1024m -Dfile.encoding=UTF-8 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED -jar /opt/opshub/current/opshub.jar --server.address=127.0.0.1 --swagger.enabled=false --spring.devtools.restart.enabled=false
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/opt/opshub/shared/upload /opt/opshub/shared/logs
+
+[Install]
+WantedBy=multi-user.target

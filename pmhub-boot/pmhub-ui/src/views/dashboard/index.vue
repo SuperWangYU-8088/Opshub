@@ -17,8 +17,8 @@
       <el-col :span="16">
         <el-card shadow="never" class="project-wrapper">
           <template slot="header">
-            <span>进行中的项目</span>
-            <el-button type="text" @click="link('pmhub-project/my-project')">全部项目</el-button>
+            <span>运行中的应用</span>
+            <el-button type="text" @click="link('pmhub-project/my-project')">全部应用</el-button>
           </template>
           <div class="panel" v-for="(item, index) in projectList" :key="index" @click="clickProject(item.projectId)">
             <div class="content">
@@ -42,7 +42,7 @@
       <el-col :span="8">
         <el-card shadow="never" class="task-wrapper">
           <template slot="header">
-            <span>我的任务</span>
+            <span>我的工单</span>
             <el-select v-model="projectId" placeholder="请选择项目" size="mini" @change="changeProjectId" filterable>
               <el-option
                 v-for="(item, index) in projectOptions"
@@ -67,7 +67,7 @@
           >
             <el-table-column label="任务名" prop="taskName" align="center" show-overflow-tooltip />
             <el-table-column label="所属阶段" prop="stageName" align="center" show-overflow-tooltip />
-            <el-table-column label="任务状态" prop="statusName" align="center" show-overflow-tooltip />
+            <el-table-column label="工单状态" prop="statusName" align="center" show-overflow-tooltip />
             <el-table-column label="时间" prop="createdTime" align="center" show-overflow-tooltip />
           </el-table>
           <el-pagination
@@ -83,12 +83,12 @@
     <!-- 图表模块 -->
     <el-row :gutter="20" class="chart-wrapper">
       <el-col :span="16">
-        <el-card header="项目进度排行" shadow="never">
+        <el-card header="应用进度排行" shadow="never">
           <div id="projectProgressChart"></div>
         </el-card>
       </el-col>
       <el-col :span="8">
-        <el-card header="任务状态" shadow="never">
+        <el-card header="工单状态" shadow="never">
           <div id="taskStatusChart"></div>
         </el-card>
       </el-col>
@@ -109,25 +109,25 @@ export default {
       /* 总览模块 */
       panelList: [
         {
-          title: "项目总数",
+          title: "应用总数",
           number: 0,
           icon: "project",
           class: "icon-1",
         },
         {
-          title: "任务总数",
+          title: "工单总数",
           number: 0,
           icon: "task",
           class: "icon-2",
         },
         {
-          title: "今日任务数",
+          title: "今日工单数",
           number: 0,
           icon: "task2",
           class: "icon-3",
         },
         {
-          title: "逾期任务数",
+          title: "逾期工单数",
           number: 0,
           icon: "overdue-task",
           class: "icon-4",
@@ -340,7 +340,7 @@ export default {
     })
     getProjectListApi().then((res) => {
       // 获取项目列表
-      this.projectOptions = [{ projectName: "全部项目", projectId: undefined }, ...res.data]
+      this.projectOptions = [{ projectName: "全部应用", projectId: undefined }, ...res.data]
     })
     this.getTableData()
     window.addEventListener("resize", this.resizeChart)

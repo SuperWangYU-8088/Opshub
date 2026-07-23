@@ -1,0 +1,35 @@
+OpsHub database validation - 2026-07-23
+
+Pre-deployment database: opshub did not exist
+Imported tables: 93
+Menu migration executions: 2
+Duplicate role-menu pairs after second execution: 0
+
+Key menus:
+1061  审批流程配置  parent=1062 path=/process
+1062  变更审批      parent=0    path=work
+2001  运维协作（已收敛） hidden and disabled
+2002  应用管理      parent=0    path=pmhub-project/my-project
+2004  运维工单      parent=0    path=pmhub-project/my-task
+2074  运维工作台
+2200  文档与附件    parent=0    path=pmhub-project/document
+2201  系统设置      parent=0    path=settings
+
+Active accounts:
+admin          超级管理员
+ops_approver   变更审批人
+ops_member     普通运维成员
+
+Active legacy demo users: 0
+Role menu count, opshub_approver: 108
+Role menu count, opshub_member: 60
+Flowable common.schema.version: 6.7.2.0
+Flowable schema.version: 6.7.2.0
+Validation application: OPS-ACCEPT / OpsHub 验收应用
+
+Backups:
+/opt/opshub/backups/opshub-baseline-20260723-212848.sql.gz
+/opt/opshub/backups/opshub-post-deploy-20260723-220337.sql.gz
+
+Final backup SHA-256:
+99cff8db42e4b5d474402d05357cd356a74d748a7fc852c4a45a651d7f4df9bd

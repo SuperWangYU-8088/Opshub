@@ -1,0 +1,27 @@
+OpsHub server preflight - 2026-07-23
+
+HOST=192.168.5.15
+NAME="Rocky Linux"
+VERSION="9.8 (Blue Onyx)"
+openjdk version "17.0.19" 2026-04-21 LTS
+Docker version 29.6.2, build dfc4efb
+Docker Compose version v5.3.1
+nginx version: nginx/1.20.1
+CPU=8
+MEMORY=7.5Gi
+ROOT_FREE=35G
+SELINUX=Enforcing
+FIREWALL=running
+
+Existing protected ports:
+80    existing Nginx
+8088  existing frontend
+8091  existing Java service
+3307  paismart-mysql, localhost only
+6380  paismart-redis, localhost only
+16379 existing Redis, not used by OpsHub
+
+OpsHub planned ports:
+18080 public Nginx
+5010  backend, localhost only
+6381  Redis, localhost only

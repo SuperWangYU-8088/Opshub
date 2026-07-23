@@ -1,0 +1,17 @@
+OpsHub attachment validation - 2026-07-23
+
+Account: ops_member
+Application: OPS-ACCEPT / OpsHub 验收应用
+
+Markdown negative test:
+  .md upload rejected by extension allowlist as expected
+
+Text attachment flow:
+  upload code=200
+  list total after upload=1
+  download completed
+  source SHA-256=6CD7243B3E651A9730DC93FD8AFC7FBB4F5A113055AB533210292CEC79174F10
+  downloaded SHA-256=6CD7243B3E651A9730DC93FD8AFC7FBB4F5A113055AB533210292CEC79174F10
+  hash match=true
+  delete code=200
+  list total after delete=0
