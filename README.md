@@ -24,12 +24,12 @@ OpsHub 第一版只解决六类问题：
 | 项目 | 状态 | 说明 |
 |---|---|---|
 | 单体后端 | 已保留 | Spring Boot 应用，默认端口 5010 |
-| 单体前端 | 已保留并完成基础品牌清理 | Vue 2 + Element UI，默认端口 1024 |
-| 项目与任务 | 已有完整实现 | 后续在界面中调整为应用与运维工单语义 |
+| 单体前端 | 已完成第一阶段构建 | Node.js 16.20.2 + Vue 2 + Element UI，默认端口 1024 |
+| 项目与任务 | 已完成菜单语义调整 | 页面内部字段文案将在下一步继续整理 |
 | Flowable 审批 | 已有完整实现 | 可配置审批模型、表单、部署和待办 |
 | 权限与审计 | 已有完整实现 | 用户、角色、菜单、登录日志和操作日志 |
 | 微服务版 | 完整保留 | 暂作为参考实现，不作为第一版部署目标 |
-| 菜单收敛 | 待改造 | 后续隐藏代码生成、开发工具等非核心入口 |
+| 菜单收敛 | 已完成代码与 SQL | 已隐藏开发工具等入口，数据库执行前先备份 |
 | 运维字段扩展 | 暂不实施 | 第一阶段复用现有字段，避免修改 Java |
 
 ## 3. 功能映射
@@ -195,8 +195,8 @@ opshub
 | Maven | 3.6 或更高 |
 | MySQL | 5.7 或 8.0 |
 | Redis | 6.x |
-| Node.js | 16.x |
-| npm | 8.x |
+| Node.js | 16.20.2 |
+| npm | 8.19.4 |
 
 不建议直接使用 Node.js 17 或更高版本运行旧版 Vue CLI，以免遇到 OpenSSL 兼容问题。
 
@@ -209,6 +209,18 @@ pmhub-boot/sql/pmhub_20240305.sql
 ~~~
 
 脚本会创建并使用 opshub 数据库。执行前应确认当前 MySQL 账号拥有创建数据库和建表权限。
+
+已有数据库只执行菜单升级脚本：
+
+~~~text
+pmhub-boot/sql/opshub_menu_phase1.sql
+~~~
+
+对应回滚脚本：
+
+~~~text
+pmhub-boot/sql/opshub_menu_phase1_rollback.sql
+~~~
 
 Quartz 独立脚本位于：
 
@@ -291,7 +303,7 @@ http://localhost:5010
 
 ~~~powershell
 cd pmhub-boot/pmhub-ui
-npm install
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run dev
 ~~~
 
@@ -319,7 +331,7 @@ http://localhost:1024
 
 ~~~powershell
 cd pmhub-boot/pmhub-ui
-npm install
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run build:prod
 ~~~
 
@@ -433,10 +445,10 @@ server {
 
 ### 第一阶段：低侵入整理
 
-1. 清理品牌和无关宣传内容。
-2. 重写项目文档和启动说明。
-3. 将项目、任务和工作流调整为应用、工单和变更审批文案。
-4. 通过菜单权限隐藏代码生成和开发工具。
+1. 已完成：清理品牌和无关宣传内容。
+2. 已完成：重写项目文档和启动说明。
+3. 进行中：菜单已调整为应用、工单和变更审批，页面字段文案待继续整理。
+4. 已完成：通过菜单权限隐藏代码生成和开发工具。
 5. 配置应用负责人、运维负责人和普通成员角色。
 6. 预置发布、变更、巡检和故障工单模板。
 
@@ -465,6 +477,9 @@ OpsHub 自身保持为协作、审批和审计中心，不直接承担监控采�
 |---|---|
 | 单体版说明 | pmhub-boot/README.md |
 | 单体前端说明 | pmhub-boot/pmhub-ui/README.md |
+| 第一阶段完整实施文档 | docs/phase-1/README.md |
+| 菜单升级脚本 | pmhub-boot/sql/opshub_menu_phase1.sql |
+| 菜单回滚脚本 | pmhub-boot/sql/opshub_menu_phase1_rollback.sql |
 | 微服务前端说明 | pmhub-ui/README.md |
 | 原环境说明 | docs/安装环境.md |
 | 原本地开发说明 | docs/本地开发环境配置教程.md |

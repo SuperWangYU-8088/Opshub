@@ -1,0 +1,7 @@
+﻿OpsHub 前端依赖锁实测摘要
+锁定依赖包路径数（packages 节点，不含项目根）: 1666
+package-lock.json 大小: 1351865 bytes
+package-lock.json SHA256: 0F99814AC980F806A2842F5712936A24FBEC9239A39EF3E43656692DAE3A8D14
+Node.js 16 离线包 SHA256: F8BB35F6C08DC7BF14AC753509C06ED1A7EBF5B390CD3FBDC8F8C1AEDD020EC3
+直接依赖清单: dependencies-direct.json
+完整依赖树: dependencies-full.json

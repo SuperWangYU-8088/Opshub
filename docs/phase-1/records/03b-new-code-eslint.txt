@@ -1,0 +1,3 @@
+﻿OpsHub 新增文档页面 ESLint 验收
+命令: eslint --no-ignore src/views/pmhub-project/document/index.vue
+EXIT_CODE=0

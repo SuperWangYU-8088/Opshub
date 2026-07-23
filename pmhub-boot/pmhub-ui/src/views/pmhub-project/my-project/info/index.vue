@@ -43,6 +43,11 @@ export default {
     },
   },
   created() {
+    const targetTab = this.$route.query.tab
+    const allowedTabs = ['概况', '任务', '文件', '成员']
+    if (allowedTabs.includes(targetTab)) {
+      this.activeName = targetTab
+    }
     // 第一种: 获取缓存的项目数据
     // const data = this.$cache.session.getJSON("projectData")
     // 第二种: 从接口获取数据

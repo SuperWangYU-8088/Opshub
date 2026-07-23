@@ -1,0 +1,13 @@
+﻿OpsHub 第一阶段 - Node.js 环境实测记录
+执行命令: node --version
+执行结果: v16.20.2
+执行命令: npm --version
+执行结果: 8.19.4
+执行命令: where.exe node
+执行结果:
+D:\software\01environment\node16\node-v16.20.2-win-x64\node.exe
+D:\software\01environment\node\node.exe
+Node 16 安装目录: D:\software\01environment\node16\node-v16.20.2-win-x64
+离线安装包: E:\files\project\opshub\packages\frontend\node-v16.20.2-win-x64.zip
+安装包大小: 26923830 bytes
+SHA256: F8BB35F6C08DC7BF14AC753509C06ED1A7EBF5B390CD3FBDC8F8C1AEDD020EC3

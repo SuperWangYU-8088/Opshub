@@ -4,13 +4,13 @@
 
 ## 环境
 
-- Node.js 16.x
-- npm 8.x
+- Node.js 16.20.2
+- npm 8.19.4
 
 ## 启动
 
 ~~~powershell
-npm install
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run dev
 ~~~
 
@@ -37,6 +37,8 @@ npm run build:stage
 ~~~
 
 构建产物位于 dist 目录。
+
+依赖版本由 package-lock.json 锁定。不要提交 node_modules，也不要在未验证的情况下执行 npm update 或 npm audit fix --force。
 
 ## 主要目录
 
@@ -76,4 +78,6 @@ src
 npm run lint
 ~~~
 
-提交前至少确认登录、应用、工单、审批、用户权限和附件上传页面可以正常访问。
+当前原项目 ESLint 历史基线仍有 8994 项问题，但生产构建已通过。不要在第一阶段全局执行 eslint --fix。
+
+提交前至少确认登录、应用、工单、审批、用户权限和附件上传页面可以正常访问。第一阶段完整实施记录位于 ../../docs/phase-1/README.md。

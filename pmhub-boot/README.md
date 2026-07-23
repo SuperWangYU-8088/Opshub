@@ -30,8 +30,8 @@ pmhub-boot 是 OpsHub 第一阶段推荐使用的后端实现。它将系统权�
 | Maven | 3.6+ |
 | MySQL | 5.7 或 8.0 |
 | Redis | 6.x |
-| Node.js | 16.x |
-| npm | 8.x |
+| Node.js | 16.20.2 |
+| npm | 8.19.4 |
 
 ## 3. 初始化数据库
 
@@ -123,7 +123,7 @@ http://localhost:5010
 
 ~~~powershell
 cd pmhub-ui
-npm install
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run dev
 ~~~
 
@@ -153,7 +153,7 @@ pmhub-admin/target/pmhub-admin.jar
 
 ~~~powershell
 cd pmhub-ui
-npm install
+npm ci --legacy-peer-deps --no-audit --no-fund
 npm run build:prod
 ~~~
 
@@ -188,6 +188,13 @@ CMD ["/usr/local/openjdk-8/bin/java", "-Duser.timezone=GMT+08", "-Dsun.jnu.encod
 
 ## 9. 第一版菜单范围
 
+菜单收敛已通过初始化 SQL 和独立升级脚本实现：
+
+~~~text
+sql/opshub_menu_phase1.sql
+sql/opshub_menu_phase1_rollback.sql
+~~~
+
 建议普通用户只开放：
 
 - 运维工作台
@@ -210,9 +217,14 @@ CMD ["/usr/local/openjdk-8/bin/java", "-Duser.timezone=GMT+08", "-Dsun.jnu.encod
 - 参数设置
 - 登录日志
 - 操作日志
-- 系统状态
 
 代码生成、表单构建、Swagger 和测试工具通过菜单权限隐藏，不删除源码。
+
+完整实施、命令、截图、排错和依赖清单位于：
+
+~~~text
+../docs/phase-1/README.md
+~~~
 
 ## 10. 运维语义
 

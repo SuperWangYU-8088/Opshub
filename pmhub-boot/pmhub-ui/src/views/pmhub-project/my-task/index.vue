@@ -191,7 +191,7 @@
       :projectOptions="projectOptions"
       :taskPriorityOptions="taskPriorityOptions"
       :isProjectInfo="isProjectInfo"
-      :projectId="projectData?.projectId"
+      :projectId="projectData && projectData.projectId"
     />
     <!-- 导入任务对话框 -->
     <el-dialog title="导入任务" :visible.sync="importTaskDialogVisible" width="50%">
