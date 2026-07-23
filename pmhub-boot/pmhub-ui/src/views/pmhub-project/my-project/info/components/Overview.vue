@@ -2,25 +2,25 @@
   <div class="app-container">
     <el-row :gutter="20">
       <el-col :span="10" class="project-info">
-        <el-card header="项目信息" shadow="never">
+        <el-card header="应用信息" shadow="never">
           <div class="project-info-descriptions">
             <el-descriptions :column="1">
-              <el-descriptions-item label="项目名">{{ projectData.projectName }}</el-descriptions-item>
+              <el-descriptions-item label="应用名称">{{ projectData.projectName }}</el-descriptions-item>
               <el-descriptions-item label="负责人">{{ projectData.nickName }}</el-descriptions-item>
               <el-descriptions-item label="创建时间">{{ projectData.createdTime }}</el-descriptions-item>
               <el-descriptions-item label="最近更新时间">{{ projectData.updatedTime }}</el-descriptions-item>
               <el-descriptions-item label="起止时间">
                 {{ projectData.closeBeginTime }} - {{ projectData.closeEndTime }}
               </el-descriptions-item>
-              <el-descriptions-item label="所属阶段">{{ projectData.stageName }}</el-descriptions-item>
-              <el-descriptions-item label="项目状态">{{ projectData.statusName }}</el-descriptions-item>
+              <el-descriptions-item label="运行环境">{{ projectData.stageName }}</el-descriptions-item>
+              <el-descriptions-item label="应用状态">{{ projectData.statusName }}</el-descriptions-item>
               <el-descriptions-item label="发布状态">{{ projectData.publishedName }}</el-descriptions-item>
             </el-descriptions>
           </div>
           <div class="project-info-progress">
             <div class="project-info-progress-item">
               <el-progress type="circle" :percentage="projectData.projectProcess"></el-progress>
-              <span>项目进度</span>
+              <span>工单完成度</span>
             </div>
             <!-- <div class="project-info-progress-item">
               <el-progress type="circle" :percentage="100"></el-progress>
@@ -30,17 +30,17 @@
         </el-card>
       </el-col>
       <el-col :span="14" class="echarts">
-        <el-card header="任务燃尽图" shadow="never">
+        <el-card header="工单燃尽图" shadow="never">
           <div id="taskBurndownChart" />
         </el-card>
-        <el-card header="任务每日新增趋势" shadow="never">
+        <el-card header="工单每日新增趋势" shadow="never">
           <div id="dailyTrendChart" />
         </el-card>
       </el-col>
     </el-row>
     <el-row :gutter="20">
       <el-col :span="10" class="task-overview">
-        <el-card header="任务概况" shadow="never">
+        <el-card header="工单概况" shadow="never">
           <div class="task-overview-item" v-for="(item, index) in taskOverview" :key="index">
             <span class="title">{{ item.title }}</span>
             <span class="number">{{ item.number }}</span>
@@ -49,7 +49,7 @@
         </el-card>
       </el-col>
       <el-col :span="14" class="project-dynamics">
-        <el-card header="项目动态" shadow="never">
+        <el-card header="应用动态" shadow="never">
           <span class="tip">共 {{ total }} 条动态</span>
           <div class="project-dynamics-item" v-for="(item, index) in projectDynamics" :key="index">
             <div class="left">
@@ -57,7 +57,7 @@
               <img :src="item.avatar" width="24px" height="24px" />
               <div>
                 <div class="title">{{ item.nickName }} - {{ item.remark }}</div>
-                <div class="content" v-if="item.taskName">任务名：{{ item.taskName }}</div>
+                <div class="content" v-if="item.taskName">工单名称：{{ item.taskName }}</div>
               </div>
             </div>
             <span class="right">{{ item.createdTime }}</span>
@@ -197,13 +197,13 @@ export default {
             data: [],
             type: "line",
             smooth: true,
-            name: "理想剩余任务",
+            name: "理想剩余工单",
           },
           {
             data: [],
             type: "line",
             smooth: true,
-            name: "实际剩余任务",
+            name: "实际剩余工单",
           },
         ],
       }
@@ -255,7 +255,7 @@ export default {
             data: [],
             type: "line",
             smooth: true,
-            name: "任务数",
+            name: "工单数",
           },
         ],
       }

@@ -1,498 +1,390 @@
 <template>
-  <div class="app-container">
-    <!-- 数据总览模块 -->
-    <el-card header="数据总览" shadow="never" class="data-wrapper">
-      <div class="panel" v-for="(item, index) in panelList" :key="index">
-        <div class="panel-icon-wrapper" :class="item.class">
-          <svg-icon :icon-class="item.icon" class-name="panel-icon" />
-        </div>
-        <div class="panel-description">
-          <div class="panel-text">{{ item.title }}</div>
-          <count-to :start-val="0" :end-val="item.number" :duration="1000" class="panel-num" />
-        </div>
-      </div>
-    </el-card>
-    <!-- 项目/任务模块 -->
-    <el-row :gutter="20">
-      <el-col :span="16">
-        <el-card shadow="never" class="project-wrapper">
-          <template slot="header">
-            <span>运行中的应用</span>
-            <el-button type="text" @click="link('pmhub-project/my-project')">全部应用</el-button>
-          </template>
-          <div class="panel" v-for="(item, index) in projectList" :key="index" @click="clickProject(item.projectId)">
-            <div class="content">
-              <!-- <img :src="item.cover" width="50px" height="50px" /> -->
-              <el-image :src="item.cover" style="width: 50px; height: 50px" fit="cover">
-                <div slot="error" style="display: flex; justify-content: center; align-items: center; height: 100%">
-                  <i class="el-icon-picture-outline" style="font-size: 40px"></i>
-                </div>
-              </el-image>
-              <div class="text">
-                <p>项目名:{{ item.projectName }}</p>
-                <p>负责人:{{ item.nickName }}</p>
-              </div>
-            </div>
-            <div class="progress">
-              <el-progress :text-inside="true" :stroke-width="16" :percentage="item.process"></el-progress>
-            </div>
+  <div v-loading="loading" class="app-container ops-dashboard">
+    <div class="dashboard-grid">
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>我的应用</span>
+            <el-button type="text" @click="link('/pmhub-project/my-project')">全部应用</el-button>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="never" class="task-wrapper">
-          <template slot="header">
-            <span>我的工单</span>
-            <el-select v-model="projectId" placeholder="请选择项目" size="mini" @change="changeProjectId" filterable>
-              <el-option
-                v-for="(item, index) in projectOptions"
-                :key="index"
-                :label="item.projectName"
-                :value="item.projectId"
-              >
-              </el-option>
-            </el-select>
-          </template>
-          <el-radio-group v-model="taskRadio" @input="changeTaskRadio">
-            <el-radio-button :label="1">我执行的</el-radio-button>
-            <el-radio-button :label="2">我参与的</el-radio-button>
-            <el-radio-button :label="3">我创建的</el-radio-button>
-          </el-radio-group>
-          <el-table
-            :data="tableData"
-            @row-click="handleRowClick"
-            highlight-current-row
-            :row-style="{ cursor: 'pointer' }"
-            :show-header="false"
+        </template>
+        <div class="metric">{{ applicationCount }}</div>
+        <div v-if="applicationList.length" class="application-list">
+          <button
+            v-for="item in applicationList"
+            :key="item.projectId"
+            type="button"
+            class="application-item"
+            @click="openApplication(item.projectId)"
           >
-            <el-table-column label="任务名" prop="taskName" align="center" show-overflow-tooltip />
-            <el-table-column label="所属阶段" prop="stageName" align="center" show-overflow-tooltip />
-            <el-table-column label="工单状态" prop="statusName" align="center" show-overflow-tooltip />
-            <el-table-column label="时间" prop="createdTime" align="center" show-overflow-tooltip />
-          </el-table>
-          <el-pagination
-            layout="prev, pager, next"
-            :total="total"
-            :page-size="5"
-            :current-page="currentPage"
-            @current-change="handleCurrentChange"
-          ></el-pagination>
-        </el-card>
-      </el-col>
-    </el-row>
-    <!-- 图表模块 -->
-    <el-row :gutter="20" class="chart-wrapper">
-      <el-col :span="16">
-        <el-card header="应用进度排行" shadow="never">
-          <div id="projectProgressChart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card header="工单状态" shadow="never">
-          <div id="taskStatusChart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+            <span class="application-name">{{ item.projectName }}</span>
+            <span class="application-owner">{{ item.nickName || "未设置负责人" }}</span>
+          </button>
+        </div>
+        <el-empty v-else :image-size="64" description="暂无应用" />
+      </el-card>
+
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>待处理工单</span>
+            <el-button type="text" @click="link('/pmhub-project/my-task')">全部工单</el-button>
+          </div>
+        </template>
+        <div class="metric">{{ pendingWorkOrders.length }}</div>
+        <el-table
+          v-if="pendingWorkOrders.length"
+          :data="pendingWorkOrders"
+          :show-header="false"
+          size="mini"
+          @row-click="openWorkOrder"
+        >
+          <el-table-column prop="taskName" show-overflow-tooltip />
+          <el-table-column prop="stageName" width="90" show-overflow-tooltip />
+          <el-table-column prop="statusName" width="80" align="right" />
+        </el-table>
+        <el-empty v-else :image-size="64" description="暂无待处理工单" />
+      </el-card>
+
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>待办审批</span>
+            <el-button v-if="canViewApproval" type="text" @click="link('/work/todo')">审批中心</el-button>
+          </div>
+        </template>
+        <div class="metric">{{ pendingApprovalTotal }}</div>
+        <el-table
+          v-if="pendingApprovals.length"
+          :data="pendingApprovals"
+          :show-header="false"
+          size="mini"
+          @row-click="openApproval"
+        >
+          <el-table-column prop="procDefName" show-overflow-tooltip />
+          <el-table-column prop="taskName" width="100" show-overflow-tooltip />
+          <el-table-column prop="createTime" width="150" align="right" show-overflow-tooltip />
+        </el-table>
+        <el-empty
+          v-else
+          :image-size="64"
+          :description="canViewApproval ? '暂无待办审批' : '当前账号无审批权限'"
+        />
+      </el-card>
+
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>今日计划变更</span>
+            <el-button type="text" @click="link('/pmhub-project/my-task')">查看计划</el-button>
+          </div>
+        </template>
+        <div class="metric">{{ todayPlannedWorkOrders.length }}</div>
+        <el-table
+          v-if="todayPlannedWorkOrders.length"
+          :data="todayPlannedWorkOrders"
+          :show-header="false"
+          size="mini"
+          @row-click="openWorkOrder"
+        >
+          <el-table-column prop="taskName" show-overflow-tooltip />
+          <el-table-column prop="projectName" width="110" show-overflow-tooltip />
+          <el-table-column prop="beginTime" width="150" align="right" show-overflow-tooltip />
+        </el-table>
+        <el-empty v-else :image-size="64" description="今日暂无计划变更" />
+      </el-card>
+
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>最近完成工单</span>
+            <el-button type="text" @click="link('/pmhub-project/my-task')">全部工单</el-button>
+          </div>
+        </template>
+        <div class="metric">{{ completedWorkOrders.length }}</div>
+        <el-table
+          v-if="completedWorkOrders.length"
+          :data="completedWorkOrders"
+          :show-header="false"
+          size="mini"
+          @row-click="openWorkOrder"
+        >
+          <el-table-column prop="taskName" show-overflow-tooltip />
+          <el-table-column prop="projectName" width="110" show-overflow-tooltip />
+          <el-table-column prop="updatedTime" width="150" align="right" show-overflow-tooltip />
+        </el-table>
+        <el-empty v-else :image-size="64" description="暂无已完成工单" />
+      </el-card>
+
+      <el-card shadow="never" class="dashboard-panel">
+        <template slot="header">
+          <div class="panel-header">
+            <span>最近操作记录</span>
+            <el-button v-if="canViewAudit" type="text" @click="link('/system/log/operlog')">审计中心</el-button>
+          </div>
+        </template>
+        <div class="metric">{{ operationTotal }}</div>
+        <div v-if="operationRecords.length" class="operation-list">
+          <div v-for="item in operationRecords" :key="item.id" class="operation-item">
+            <div class="operation-main">
+              <span>{{ item.nickName || item.createdBy }}</span>
+              <span>{{ formatOperation(item.remark) }}</span>
+            </div>
+            <span class="operation-time">{{ item.createdTime }}</span>
+          </div>
+        </div>
+        <el-empty v-else :image-size="64" description="暂无操作记录" />
+      </el-card>
+    </div>
   </div>
 </template>
 
 <script>
-import CountTo from "vue-count-to"
-import echarts from "echarts"
-import { getStatisticsApi, getProjectDoingApi, getProjectListApi, getMyTaskListApi } from "@/api/dashboard/index.js"
+import { getStatisticsApi, getProjectDoingApi, getProjectListApi, getMyTaskListApi } from '@/api/dashboard/index.js'
+import { getProjectLogListApi } from '@/api/pmhub-project/my-project.js'
+import { listTodoProcess } from '@/api/workflow/process'
 
 export default {
-  name: "Index",
-  components: { CountTo },
+  name: 'Index',
   data() {
     return {
-      /* 总览模块 */
-      panelList: [
-        {
-          title: "应用总数",
-          number: 0,
-          icon: "project",
-          class: "icon-1",
-        },
-        {
-          title: "工单总数",
-          number: 0,
-          icon: "task",
-          class: "icon-2",
-        },
-        {
-          title: "今日工单数",
-          number: 0,
-          icon: "task2",
-          class: "icon-3",
-        },
-        {
-          title: "逾期工单数",
-          number: 0,
-          icon: "overdue-task",
-          class: "icon-4",
-        },
-      ],
-
-      /* 进行中的项目模块 */
-      projectList: [
-        // {
-        //   projectName: "test",
-        //   nickName: "test",
-        //   process: 50,
-        // },
-      ],
-
-      /* 我的任务模块 */
-      taskRadio: 1,
-      projectId: undefined,
-      projectOptions: [],
-      tableData: [],
-      total: 0,
-      currentPage: 1,
-
-      /* 图表模块 */
-      projectProgressChart: null,
-      projectProgressData: {
-        x: [],
-        y: [],
-      },
-      taskStatusChart: null,
-      taskStatusData: [
-        // { value: 0, name: "已完成" },
-        // { value: 0, name: "进行中" },
-        // { value: 0, name: "已逾期" },
-        // { value: 0, name: "待认领" },
-      ],
+      loading: false,
+      applicationCount: 0,
+      applicationList: [],
+      pendingWorkOrders: [],
+      pendingApprovals: [],
+      pendingApprovalTotal: 0,
+      todayPlannedWorkOrders: [],
+      completedWorkOrders: [],
+      operationRecords: [],
+      operationTotal: 0
     }
   },
+  computed: {
+    permissions() {
+      return this.$store.getters.permissions || []
+    },
+    canViewApproval() {
+      return this.hasPermission('workflow:process:todoList')
+    },
+    canViewAudit() {
+      return this.hasPermission('monitor:operlog:list')
+    }
+  },
+  mounted() {
+    this.loadDashboard()
+  },
   methods: {
+    hasPermission(permission) {
+      return this.permissions.includes('*:*:*') || this.permissions.includes(permission)
+    },
     link(path) {
       this.$router.push(path)
     },
-
-    /* 进行中的项目模块 */
-    clickProject(projectId) {
-      this.$router.push({ path: "/pmhub-project/my-project/info", query: { projectId } })
+    openApplication(projectId) {
+      this.$router.push({ path: '/pmhub-project/my-project/info', query: { projectId }})
     },
-
-    /* 我的任务模块 */
-    changeTaskRadio(label) {
-      this.currentPage = 1
-      this.getTableData()
+    openWorkOrder(row) {
+      this.$router.push({ path: '/pmhub-project/my-task/info', query: { taskId: row.taskId }})
     },
-    changeProjectId() {
-      this.currentPage = 1
-      this.getTableData()
-    },
-    handleRowClick(row, column) {
-      // 跳转到任务详情页
-      this.$router.push({ path: "/pmhub-project/my-task/info", query: { taskId: row.taskId } })
-    },
-    handleCurrentChange(value) {
-      this.currentPage = value
-      this.getTableData()
-    },
-    getTableData() {
-      this.$modal.loading("加载中...")
-      getMyTaskListApi({
-        pageNum: this.currentPage,
-        pageSize: 5,
-        projectId: this.projectId,
-        type: this.taskRadio,
+    openApproval(row) {
+      this.$router.push({
+        path: '/workflow/process/detail/' + row.procInsId,
+        query: {
+          definitionId: row.procDefId,
+          deployId: row.deployId,
+          taskId: row.taskId,
+          finished: true
+        }
       })
-        .then((res) => {
-          this.total = res.data.total
-          this.tableData = res.data.list
-        })
-        .catch(() => {
-          this.tableData = []
-        })
-        .finally(() => {
-          this.$modal.closeLoading()
-        })
     },
-
-    /* 图表模块 */
-    initProjectProgressChart() {
-      const dom = document.getElementById("projectProgressChart")
-      this.projectProgressChart = echarts.init(dom)
-      const option = {
-        color: ["#409EFF"],
-        tooltip: {
-          /** 显示横坐标值 */
-          trigger: "axis",
-          formatter: function (params) {
-            var tar = params[0]
-            return "进度：" + tar.value + "%"
-          },
-        },
-        grid: {
-          left: "3%",
-          right: "3%",
-          top: "12%",
-          bottom: "6%",
-          containLabel: true,
-        },
-        dataZoom: [
-          {
-            type: "inside",
-            start: 0,
-            end: 100,
-          },
-          {
-            start: 0,
-            end: 100,
-          },
-        ],
-        xAxis: {
-          type: "category",
-          data: this.projectProgressData.x,
-        },
-        yAxis: {
-          type: "value",
-        },
-        series: [
-          {
-            data: this.projectProgressData.y,
-            type: "bar",
-          },
-        ],
-      }
-      this.projectProgressChart.setOption(option)
+    isToday(value) {
+      if (!value) return false
+      const today = new Date()
+      const target = new Date(value.replace(/-/g, '/'))
+      return (
+        target.getFullYear() === today.getFullYear() &&
+        target.getMonth() === today.getMonth() &&
+        target.getDate() === today.getDate()
+      )
     },
-    initTaskStatusChart() {
-      const dom = document.getElementById("taskStatusChart")
-      this.taskStatusChart = echarts.init(dom)
-      const option = {
-        color: ["#00DDFF", "#37A2FF", "#FF0087", "#FFBF00", "#909399"],
-        tooltip: {
-          /** 显示横坐标值 */
-          trigger: "item",
-        },
-        label: {
-          alignTo: "edge",
-          formatter: "{name|{b}}\n{time|{c}}",
-          minMargin: 5,
-          edgeDistance: 10,
-          lineHeight: 15,
-          rich: {
-            time: {
-              fontSize: 10,
-              color: "#999",
-            },
-          },
-        },
-        legend: {
-          top: "bottom",
-        },
-        series: [
-          {
-            data: this.taskStatusData,
-            type: "pie",
-            radius: ["30%", "50%"],
-          },
-        ],
-      }
-      this.taskStatusChart.setOption(option)
+    formatOperation(value) {
+      return String(value || '')
+        .replace(/项目文件/g, '应用附件')
+        .replace(/项目/g, '应用')
+        .replace(/任务/g, '工单')
+        .replace(/评论/g, '处理记录')
     },
-    // 图表自适应
-    resizeChart() {
-      this.projectProgressChart.resize()
-      this.taskStatusChart.resize()
+    async loadApplications() {
+      const [statistics, doing, selectable] = await Promise.all([
+        getStatisticsApi(),
+        getProjectDoingApi(),
+        getProjectListApi()
+      ])
+      this.applicationCount = Number(statistics.data.projectNum || 0)
+      const runningApplications = doing.data || []
+      this.applicationList = (runningApplications.length ? runningApplications : selectable.data || []).slice(0, 5)
+      const firstApplication = (selectable.data || [])[0]
+      if (firstApplication && this.hasPermission('project:log:list')) {
+        await this.loadOperationRecords(firstApplication.projectId)
+      }
     },
-    // 销毁图表
-    disposeChart() {
-      this.projectProgressChart.dispose()
-      this.taskStatusChart.dispose()
+    async loadWorkOrders() {
+      const response = await getMyTaskListApi({ pageNum: 1, pageSize: 100, type: 1 })
+      const workOrders = response.data.list || []
+      this.pendingWorkOrders = workOrders
+        .filter((item) => item.executeStatus !== 2 && item.status !== 2)
+        .slice(0, 5)
+      this.todayPlannedWorkOrders = workOrders
+        .filter((item) => this.isToday(item.beginTime))
+        .slice(0, 5)
+      this.completedWorkOrders = workOrders
+        .filter((item) => item.executeStatus === 2 || item.status === 2)
+        .sort((a, b) => String(b.updatedTime || '').localeCompare(String(a.updatedTime || '')))
+        .slice(0, 5)
     },
-  },
-  mounted() {
-    getStatisticsApi().then((res) => {
-      // 获取数据总览
-      this.panelList[0].number = Number(res.data.projectNum)
-      this.panelList[1].number = Number(res.data.taskNum)
-      this.panelList[2].number = Number(res.data.todayTaskNum)
-      this.panelList[3].number = Number(res.data.overdueTaskNum)
-      // 获取项目进度排行
-      for (let i = 0; i < res.data.projectRankVOList.length; i++) {
-        const item = res.data.projectRankVOList[i]
-        this.projectProgressData.x.push(item.projectName)
-        this.projectProgressData.y.push(item.process)
-      }
-      // 获取任务状态
-      for (let i = 0; i < res.data.taskStatisticsVOList.length; i++) {
-        const item = res.data.taskStatisticsVOList[i]
-        this.taskStatusData.push({
-          name: item.statusName,
-          value: item.taskNum,
-        })
-      }
-      this.initProjectProgressChart()
-      this.initTaskStatusChart()
-    })
-    getProjectDoingApi().then((res) => {
-      // 获取进行中的项目
-      for (let i = 0; i < res.data.length; i++) {
-        res.data[i].cover = process.env.VUE_APP_BASE_API + res.data[i].cover
-      }
-      this.projectList = res.data
-    })
-    getProjectListApi().then((res) => {
-      // 获取项目列表
-      this.projectOptions = [{ projectName: "全部应用", projectId: undefined }, ...res.data]
-    })
-    this.getTableData()
-    window.addEventListener("resize", this.resizeChart)
-  },
-  beforeDestroy() {
-    window.removeEventListener("resize", this.resizeChart)
-    this.disposeChart()
-  },
+    async loadApprovals() {
+      if (!this.canViewApproval) return
+      const response = await listTodoProcess({ pageNum: 1, pageSize: 5 })
+      this.pendingApprovals = response.rows || []
+      this.pendingApprovalTotal = Number(response.total || 0)
+    },
+    async loadOperationRecords(projectId) {
+      const response = await getProjectLogListApi({ pageNum: 1, pageSize: 5, projectId })
+      this.operationRecords = response.data.list || []
+      this.operationTotal = Number(response.data.total || 0)
+    },
+    async loadDashboard() {
+      this.loading = true
+      const ignoreFailure = (request) => request.catch(() => undefined)
+      await Promise.all([
+        ignoreFailure(this.loadApplications()),
+        ignoreFailure(this.loadWorkOrders()),
+        ignoreFailure(this.loadApprovals())
+      ])
+      this.loading = false
+    }
+  }
 }
 </script>
 
 <style scoped lang="scss">
-.data-wrapper {
-  margin-bottom: 20px;
-  ::v-deep .el-card__body {
-    display: flex;
-    justify-content: space-between;
-  }
-  .panel {
-    width: 22%;
-    min-width: 200px;
-    height: 108px;
-    font-size: 12px;
-    position: relative;
-    overflow: hidden;
-    color: #666;
-    background: #fff;
-    box-shadow: 4px 4px 40px rgba(0, 0, 0, 0.05);
-    &:hover {
-      .panel-icon-wrapper {
-        color: #fff;
-      }
-      .icon-1 {
-        background: #36a3f7;
-      }
-      .icon-2 {
-        background: #40c9c6;
-      }
-      .icon-3 {
-        background: #ff8c00;
-      }
-      .icon-4 {
-        background: #f4516c;
-      }
-    }
-    .icon-1 {
-      color: #36a3f7;
-    }
-    .icon-2 {
-      color: #40c9c6;
-    }
-    .icon-3 {
-      color: #ff8c00;
-    }
-    .icon-4 {
-      color: #f4516c;
-    }
-    .panel-icon-wrapper {
-      float: left;
-      margin: 14px 0 0 14px;
-      padding: 16px;
-      transition: all 0.38s ease-out;
-      border-radius: 6px;
-      .panel-icon {
-        font-size: 48px;
-      }
-    }
-    .panel-description {
-      float: right;
-      font-weight: bold;
-      margin: 26px;
-      margin-left: 0px;
-      .panel-text {
-        line-height: 18px;
-        color: rgba(0, 0, 0, 0.45);
-        font-size: 16px;
-        margin-bottom: 12px;
-      }
-      .panel-num {
-        font-size: 20px;
-      }
-    }
-  }
+.ops-dashboard {
+  background: #f5f7fa;
+  min-height: calc(100vh - 84px);
 }
 
-.project-wrapper {
-  margin-bottom: 20px;
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-panel {
+  min-height: 300px;
+
   ::v-deep .el-card__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    padding: 14px 18px;
   }
+
   ::v-deep .el-card__body {
-    max-height: 500px;
-    overflow: auto;
-    display: flex;
-    flex-wrap: wrap;
+    padding: 14px 18px 18px;
   }
-  .panel {
-    &:nth-child(1),
-    &:nth-child(2),
-    &:nth-child(3n) {
-      flex: 1;
-    }
+
+  ::v-deep .el-table::before {
+    display: none;
+  }
+
+  ::v-deep .el-table__row {
     cursor: pointer;
-    overflow: auto;
-    margin: 0 1% 1% 1%;
-    min-width: 31%;
-    height: 150px;
-    box-shadow: 4px 4px 40px rgba(0, 0, 0, 0.05);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    .content {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      .text {
-        font-size: 14px;
-        width: 60%;
-        white-space: nowrap; // 禁止换行
-      }
-    }
-    .progress {
-      margin: 10px 10px 0 10px;
-    }
   }
 }
 
-.task-wrapper {
-  margin-bottom: 20px;
-  ::v-deep .el-card__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .el-table {
-    margin-top: 15px;
-  }
-  .el-pagination {
-    margin-top: 20px;
-    text-align: center;
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  font-weight: 600;
+}
+
+.metric {
+  height: 42px;
+  margin-bottom: 8px;
+  color: #303133;
+  font-size: 30px;
+  line-height: 42px;
+  font-weight: 600;
+}
+
+.application-list,
+.operation-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.application-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #ebeef5;
+  color: #303133;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.application-item:hover {
+  color: #409eff;
+}
+
+.application-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.application-owner,
+.operation-time {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.operation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.operation-main {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  overflow: hidden;
+  color: #303133;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1280px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.chart-wrapper {
-  ::v-deep .el-card__body {
-    padding: 0;
-  }
-  #projectProgressChart,
-  #taskStatusChart {
-    height: 250px;
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

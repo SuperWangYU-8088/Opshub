@@ -54,9 +54,9 @@
 
     <el-table v-loading="loading" :data="todoList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true"/>
+      <el-table-column label="审批任务编号" align="center" prop="taskId" :show-overflow-tooltip="true"/>
       <el-table-column label="流程名称" align="center" prop="procDefName"/>
-      <el-table-column label="任务节点" align="center" prop="taskName"/>
+      <el-table-column label="审批节点" align="center" prop="taskName"/>
       <el-table-column label="流程版本" align="center">
         <template slot-scope="scope">
           <el-tag size="medium" >v{{scope.row.procDefVersion}}</el-tag>
@@ -85,7 +85,7 @@
     <!-- 添加或修改岗位对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body @close="handleDialogClose">
       <el-form ref="taskForm" :model="taskForm" :rules="rules" label-width="80px">
-        <el-form-item label="任务数量">
+        <el-form-item label="审批数量">
           {{ multipleSelection.length }}/{{ total }}
         </el-form-item>
         <el-form-item label="审批意见" prop="comment">
@@ -277,7 +277,7 @@ export default {
     batchProcessing(){
        console.log(this.multipleSelection);
         if(this.multipleSelection.length<=0){
-          this.$modal.msgError("必须先勾选需要批处理的任务")
+          this.$modal.msgError("必须先勾选需要批量办理的审批")
         }else{
           this.open = true;
         }
@@ -305,7 +305,7 @@ export default {
           this.batSuccess = true;
         }
         catch(error){
-          this.errorInput = "当前任务无法被处理："
+          this.errorInput = "当前审批无法被处理："
                           +"<br>任务编号："+thisItem.taskId
                           +"<br>流程名称："+thisItem.procDefName
                           +"<br>错误信息："+error.message;
@@ -352,7 +352,7 @@ export default {
         this.batSuccess = true; 
         }
       catch(error){
-        this.errorInput = "当前任务无法被处理："
+        this.errorInput = "当前审批无法被处理："
                         +"<br>任务编号："+thisItem.taskId
                         +"<br>流程名称："+thisItem.procDefName
                         +"<br>错误信息："+error.message;

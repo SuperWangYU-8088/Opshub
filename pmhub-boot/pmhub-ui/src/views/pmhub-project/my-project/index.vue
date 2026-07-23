@@ -3,17 +3,17 @@
     <!-- toolbar-wrapper 模块 -->
     <el-card shadow="never" class="toolbar-wrapper" v-if="!isRecycleView">
       <el-radio-group v-model="projectRadio" @input="changeProjectRadio">
-        <el-radio-button :label="undefined">全部项目</el-radio-button>
+        <el-radio-button :label="undefined">全部应用</el-radio-button>
         <el-radio-button :label="1">进行中</el-radio-button>
         <el-radio-button :label="2">已归档</el-radio-button>
       </el-radio-group>
-      <el-button v-if="!isCollectionView" type="primary" @click="createProjectDialogVisible = true">新建项目</el-button>
+      <el-button v-if="!isCollectionView" type="primary" @click="createProjectDialogVisible = true">新建应用</el-button>
     </el-card>
     <!-- search-wrapper 模块 -->
     <el-card shadow="never" class="search-wrapper" v-if="!isRecycleView">
       <el-form ref="searchFormRef" :inline="true" :model="searchData">
         <el-form-item prop="keyword" label="搜索">
-          <el-input v-model="searchData.keyword" placeholder="请输入项目名或编码" />
+          <el-input v-model="searchData.keyword" placeholder="请输入应用名称或编码" />
         </el-form-item>
         <!-- <el-form-item prop="stageCode" label="项目阶段">
           <el-select v-model="searchData.stageCode" placeholder="请选择">
@@ -26,7 +26,7 @@
             </el-option>
           </el-select>
         </el-form-item> -->
-        <el-form-item prop="status" label="项目状态">
+        <el-form-item prop="status" label="应用状态">
           <el-select v-model="searchData.status" placeholder="请选择" :disabled="projectRadio !== undefined">
             <el-option
               v-for="(item, index) in searchDataStatusOptions"
@@ -48,7 +48,7 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item prop="projectType" label="项目类型">
+        <el-form-item prop="projectType" label="可见范围">
           <el-select v-model="searchData.projectType" placeholder="请选择">
             <el-option
               v-for="(item, index) in searchDataProjectTypeOptions"
@@ -59,7 +59,7 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item prop="time" label="项目起止时间">
+        <el-form-item prop="time" label="维护周期">
           <el-date-picker
             v-model="searchData.time"
             type="datetimerange"
@@ -85,10 +85,10 @@
         highlight-current-row
         :row-style="{ cursor: 'pointer' }"
       >
-        <el-table-column label="项目编码" prop="projectCode" align="center" />
-        <el-table-column label="项目名称" prop="projectName" align="center" />
-        <el-table-column label="所属阶段" prop="stageName" align="center" />
-        <el-table-column label="项目状态" align="center">
+        <el-table-column label="应用编码" prop="projectCode" align="center" />
+        <el-table-column label="应用名称" prop="projectName" align="center" />
+        <el-table-column label="运行环境" prop="stageName" align="center" />
+        <el-table-column label="应用状态" align="center">
           <template slot-scope="scope">
             <el-tag v-if="scope.row.statusName === '未开始'" type="info">未开始</el-tag>
             <el-tag v-else-if="scope.row.statusName === '进行中'">进行中</el-tag>
@@ -98,15 +98,15 @@
             <span v-else>{{ scope.row.statusName }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="项目类型" align="center">
+        <el-table-column label="可见范围" align="center">
           <template slot-scope="scope">
             <div v-if="scope.row.projectTypeName === '公开项目'">
               <i class="el-icon-view" />
-              <span> 公开项目</span>
+              <span> 公开应用</span>
             </div>
             <div v-else-if="scope.row.projectTypeName === '私有项目'">
               <i class="el-icon-lock" />
-              <span> 私有项目</span>
+              <span> 私有应用</span>
             </div>
             <span v-else>{{ scope.row.projectTypeName }}</span>
           </template>
@@ -118,13 +118,13 @@
             <span v-else>{{ scope.row.publishedName }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="项目进度" align="center">
+        <el-table-column label="工单完成度" align="center">
           <template slot-scope="scope">
             <el-progress :percentage="scope.row.projectProcess"></el-progress>
           </template>
         </el-table-column>
         <el-table-column label="负责人" prop="nickName" align="center" />
-        <el-table-column label="项目截止时间" prop="closeEndTime" align="center" />
+        <el-table-column label="计划结束时间" prop="closeEndTime" align="center" />
         <el-table-column label="操作" align="center" width="250">
           <template slot-scope="scope">
             <el-button type="text" @click="handleSet(scope.row)" v-if="!isRecycleView">设置</el-button>
@@ -224,27 +224,27 @@ export default {
       // 搜索板块，项目阶段需要的下拉框数据
       searchDataStageCodeOptions: [
         {
-          label: "全部阶段",
+          label: "全部环境",
           value: undefined,
         },
         {
-          label: "项目立项阶段",
+          label: "开发环境",
           value: 0,
         },
         {
-          label: "研发设计输入阶段",
+          label: "测试环境",
           value: 1,
         },
         {
-          label: "研发实施阶段",
+          label: "预发环境",
           value: 2,
         },
         {
-          label: "交付验收阶段",
+          label: "生产环境",
           value: 3,
         },
         {
-          label: "新产品导出阶段",
+          label: "已下线",
           value: 4,
         },
       ],
@@ -387,7 +387,7 @@ export default {
       const id = row.projectId
       const name = row.projectName
       this.$modal
-        .confirm(`是否确认删除项目：${name}？`)
+        .confirm(`是否确认删除应用：${name}？`)
         .then(() => {
           return deleteProjectApi(id)
         })

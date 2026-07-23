@@ -126,7 +126,7 @@ export default {
           { required: true, message: "流程分类主键不能为空", trigger: "blur" }
         ],
         taskId: [
-          { required: true, message: "任务主键不能为空", trigger: "blur" }
+          { required: true, message: "审批任务主键不能为空", trigger: "blur" }
         ],
         userId: [
           { required: true, message: "用户主键不能为空", trigger: "blur" }

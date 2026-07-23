@@ -9,7 +9,7 @@
         <div class="action">
           <el-button type="primary" size="small" @click="handleProcessView">查看流程图</el-button>
           <el-button type="primary" size="small" @click="handleJumpInfo">跳转到单据详情</el-button>
-          <el-button type="primary" size="small" @click="handleDownload">下载最终交付物</el-button>
+          <el-button type="primary" size="small" @click="handleDownload">下载执行附件</el-button>
         </div>
       </div>
     </el-dialog>
@@ -131,7 +131,7 @@ export default {
         projectFileId === "undefined" ||
         fileUrl === "undefined"
       ) {
-        this.$modal.msgError("没有交付物数据")
+        this.$modal.msgError("没有执行附件数据")
         return
       }
       this.download(
@@ -151,7 +151,7 @@ export default {
         if (res.data) {
           try {
             const fields = res.data.fields
-            fields[0].__config__.defaultValue = "项目管理-任务审批"
+            fields[0].__config__.defaultValue = "OpsHub-运维工单审批"
             fields[1].__config__.defaultValue = this.user.nickName
             fields[2].__config__.defaultValue = `${INFO_URL}?taskId=${this.taskId}&projectFileId=${this.taskFileList[0]?.projectFileId}&fileUrl=${this.taskFileList[0]?.fileUrl}`
             fields[3].__config__.defaultValue = this.info.taskName

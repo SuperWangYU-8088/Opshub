@@ -1,18 +1,34 @@
 <template>
   <div>
-    <el-dialog title="新建任务" :visible.sync="visible" width="50%" :before-close="handleClose" @open="handleOpen">
+    <el-dialog
+      :title="isSubTask ? '新增执行步骤' : '新建运维工单'"
+      :visible.sync="visible"
+      width="50%"
+      :before-close="handleClose"
+      @open="handleOpen"
+    >
       <el-form ref="formRef" :rules="rules" :model="formData" label-width="150px" label-position="top" inline>
-        <el-form-item prop="taskName" label="任务名称">
-          <el-input v-model="formData.taskName" placeholder="请输入" />
+        <el-form-item prop="taskName" :label="isSubTask ? '步骤名称' : '工单名称'">
+          <el-input v-model="formData.taskName" :placeholder="isSubTask ? '请输入执行步骤名称' : '请输入工单名称'" />
+        </el-form-item>
+        <el-form-item v-if="!isSubTask" prop="workOrderType" label="工单类型">
+          <el-select v-model="formData.workOrderType" placeholder="请选择工单类型">
+            <el-option
+              v-for="item in workOrderTypeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item prop="approvalName">
           <template slot="label">
-            <span>审批设置</span>
-            <el-button type="text" style="margin-left: 10px" @click="setTaskDialogVisible = true">去设置</el-button>
+            <span>变更审批</span>
+            <el-button type="text" style="margin-left: 10px" @click="setTaskDialogVisible = true">选择流程</el-button>
           </template>
           <el-input v-model="formData.approvalName" disabled />
         </el-form-item>
-        <el-form-item prop="projectId" label="所属项目">
+        <el-form-item prop="projectId" label="所属应用">
           <el-select
             v-model="formData.projectId"
             placeholder="请选择"
@@ -47,7 +63,7 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item prop="projectStageId" label="所属阶段">
+        <el-form-item prop="projectStageId" label="运行环境">
           <el-select v-model="formData.projectStageId" placeholder="请选择">
             <el-option
               v-for="(item, index) in dialogStageOptions"
@@ -60,13 +76,18 @@
         </el-form-item>
         <el-row>
           <el-col :span="24">
-            <el-form-item prop="description" label="描述">
+            <el-form-item prop="description" :label="isSubTask ? '步骤说明' : '执行方案与回滚方案'">
+              <div v-if="!isSubTask" class="template-action">
+                <el-button type="text" icon="el-icon-document-copy" @click="applyWorkOrderTemplate">
+                  填入{{ selectedWorkOrderTypeLabel }}模板
+                </el-button>
+              </div>
               <editor v-model="formData.description" :min-height="192" />
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item prop="taskFlow" label="所属流程">
-          <el-input v-model="formData.taskFlow" placeholder="请输入所属流程名" />
+        <el-form-item prop="taskFlow" label="处理流程">
+          <el-input v-model="formData.taskFlow" placeholder="请输入处理流程名称" />
         </el-form-item>
         <el-form-item prop="beginTime" label="预计开始时间">
           <el-date-picker
@@ -160,6 +181,7 @@ export default {
     return {
       formData: {
         taskName: "",
+        workOrderType: "change",
         projectId: "",
         taskPriority: "",
         userId: "",
@@ -175,6 +197,28 @@ export default {
         definitionId: "", // 当前选择的流程 id
         deploymentId: "", // 当前选择的部署 id
       },
+      workOrderTypeOptions: [
+        {
+          label: "发布工单",
+          value: "release",
+          template: ["工单类型：发布工单", "发布版本：", "发布环境：", "变更内容：", "影响范围：", "执行步骤：", "验证方法：", "回滚方案："],
+        },
+        {
+          label: "变更工单",
+          value: "change",
+          template: ["工单类型：变更工单", "变更对象：", "变更原因：", "影响范围：", "风险说明：", "执行步骤：", "验证方法：", "回滚方案："],
+        },
+        {
+          label: "巡检工单",
+          value: "inspection",
+          template: ["工单类型：巡检工单", "巡检范围：", "检查项目：", "异常情况：", "处理建议：", "巡检结论："],
+        },
+        {
+          label: "故障工单",
+          value: "incident",
+          template: ["工单类型：故障工单", "故障现象：", "影响范围：", "发现时间：", "恢复时间：", "处理过程：", "根本原因：", "后续措施："],
+        },
+      ],
       userOptions: [], // 执行人需要的下拉框数据
       dialogStageOptions: [], // 所属阶段需要的下拉框数据
       rules: {
@@ -187,6 +231,11 @@ export default {
       /** 任务设置对话框 */
       setTaskDialogVisible: false,
     }
+  },
+  computed: {
+    selectedWorkOrderTypeLabel() {
+      return this.workOrderTypeOptions.find((item) => item.value === this.formData.workOrderType)?.label || "工单"
+    },
   },
   methods: {
     handleCreate() {
@@ -209,7 +258,7 @@ export default {
               definitionId: this.formData.definitionId,
               deploymentId: this.formData.deploymentId,
             }).then((res) => {
-              this.$modal.msgSuccess("创建子任务成功")
+              this.$modal.msgSuccess("创建执行步骤成功")
               this.getTableData()
             })
           } else {
@@ -228,7 +277,7 @@ export default {
               definitionId: this.formData.definitionId,
               deploymentId: this.formData.deploymentId,
             }).then((res) => {
-              this.$modal.msgSuccess("创建任务成功")
+              this.$modal.msgSuccess("创建运维工单成功")
               this.getTableData()
               this.handleClose()
             })
@@ -250,6 +299,16 @@ export default {
         this.formData.projectId = this.projectId
         this.changeDialogProject(this.projectId)
       }
+      if (!this.isSubTask && !this.formData.description) {
+        this.applyWorkOrderTemplate()
+      }
+    },
+    applyWorkOrderTemplate() {
+      const selected = this.workOrderTypeOptions.find((item) => item.value === this.formData.workOrderType)
+      if (!selected) return
+      this.formData.description = selected.template
+        .map((line, index) => `<p>${index === 0 ? `<strong>${line}</strong>` : line}</p>`)
+        .join("")
     },
     changeDialogProject(projectId) {
       this.formData.userId = ""
@@ -277,7 +336,7 @@ export default {
     // 重置审批设置数据
     resetApproval() {
       this.formData.approvalName = "当前审批流：无需审批"
-      this.formData.approved = ""
+      this.formData.approved = "1"
       this.formData.definitionId = ""
       this.formData.deploymentId = ""
     },
@@ -286,4 +345,8 @@ export default {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.template-action {
+  margin-bottom: 8px;
+}
+</style>

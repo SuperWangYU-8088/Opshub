@@ -1,12 +1,12 @@
 <template>
   <div>
-    <el-dialog title="新建项目" :visible.sync="visible" width="50%" :before-close="handleClose">
+    <el-dialog title="新建应用" :visible.sync="visible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :rules="rules" :model="formData" label-width="80px" label-position="right">
-        <el-form-item prop="projectName" label="项目名称">
-          <el-input v-model="formData.projectName" placeholder="请输入" />
+        <el-form-item prop="projectName" label="应用名称">
+          <el-input v-model="formData.projectName" placeholder="请输入应用名称" />
         </el-form-item>
-        <el-form-item prop="description" label="项目描述">
-          <el-input v-model="formData.description" type="textarea" :rows="2" placeholder="请输入" />
+        <el-form-item prop="description" label="应用说明">
+          <el-input v-model="formData.description" type="textarea" :rows="2" placeholder="请输入应用用途和运行说明" />
         </el-form-item>
         <el-form-item prop="time" label="起止时间">
           <el-date-picker

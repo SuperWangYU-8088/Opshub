@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-dialog title="邀请新成员" :visible.sync="visible" width="50%" :before-close="handleClose" @open="handleOpen">
+    <el-dialog title="管理应用成员" :visible.sync="visible" width="50%" :before-close="handleClose" @open="handleOpen">
       <el-input
         v-model="keyword"
         placeholder="请输入昵称或邮箱搜索成员（不输入即可搜索全部）"
@@ -8,7 +8,7 @@
       >
         <el-button slot="append" icon="el-icon-search" @click="handleSearch" />
       </el-input>
-      <p>默认展示已加入的成员，如需邀请新成员，请用搜索功能</p>
+      <p>默认展示已加入应用的成员，可通过搜索添加其他成员</p>
       <el-table :data="tableData">
         <el-table-column label="名称" prop="userName" align="center" />
         <el-table-column label="昵称" prop="nickName" align="center" />

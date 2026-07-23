@@ -3,10 +3,10 @@
     <!-- search-wrapper 模块 -->
     <el-card shadow="never" class="search-wrapper">
       <el-form ref="searchFormRef" :inline="true" :model="searchData">
-        <el-form-item prop="taskName" label="任务名">
-          <el-input v-model="searchData.taskName" placeholder="请输入" />
+        <el-form-item prop="taskName" label="工单名称">
+          <el-input v-model="searchData.taskName" placeholder="请输入工单名称" />
         </el-form-item>
-        <el-form-item prop="projectId" label="所属项目">
+        <el-form-item prop="projectId" label="所属应用">
           <el-select
             v-model="searchData.projectId"
             placeholder="请选择"
@@ -15,7 +15,7 @@
             filterable
           >
             <el-option
-              v-for="(item, index) in [{ projectName: '全部项目', projectId: undefined }, ...projectOptions]"
+              v-for="(item, index) in [{ projectName: '全部应用', projectId: undefined }, ...projectOptions]"
               :key="index"
               :label="item.projectName"
               :value="item.projectId"
@@ -23,10 +23,10 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item prop="stageCode" label="所属阶段">
+        <el-form-item prop="stageCode" label="运行环境">
           <el-select
             v-model="searchData.stageCode"
-            placeholder="先选择所属项目"
+            placeholder="请先选择所属应用"
             :disabled="searchData.projectId === undefined"
           >
             <el-option
@@ -55,7 +55,7 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item prop="status" label="任务状态">
+        <el-form-item prop="status" label="工单状态">
           <el-select v-model="searchData.status" placeholder="请选择">
             <el-option v-for="(item, index) in statusOptions" :key="index" :label="item.label" :value="item.value">
             </el-option>
@@ -82,11 +82,10 @@
     <el-card shadow="never" class="toolbar-wrapper">
       <div>
         <el-button type="danger" @click="handleBatchDelete">批量删除</el-button>
-        <el-button type="primary" disabled>审批</el-button>
-        <el-button type="primary" @click="importTaskDialogVisible = true">导入任务</el-button>
-        <el-button type="primary" @click="exportTask">导出任务</el-button>
+        <el-button type="primary" @click="importTaskDialogVisible = true">导入工单</el-button>
+        <el-button type="primary" @click="exportTask">导出工单</el-button>
       </div>
-      <el-button type="primary" @click="createTaskDialogVisible = true">新建任务</el-button>
+      <el-button type="primary" @click="createTaskDialogVisible = true">新建运维工单</el-button>
     </el-card>
     <el-card shadow="never">
       <!-- table-wrapper 模块 -->
@@ -99,9 +98,9 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55"> </el-table-column>
-        <el-table-column label="任务名" prop="taskName" align="center" />
-        <el-table-column label="所属项目" prop="projectName" align="center" />
-        <el-table-column label="所属阶段" prop="stageName" align="center" />
+        <el-table-column label="工单名称" prop="taskName" align="center" />
+        <el-table-column label="所属应用" prop="projectName" align="center" />
+        <el-table-column label="运行环境" prop="stageName" align="center" />
         <el-table-column label="执行人" prop="executor" align="center" />
         <el-table-column label="执行状态" align="center">
           <template slot-scope="scope">
@@ -111,7 +110,7 @@
             <span v-else>{{ scope.row.executeStatusName }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="任务状态" align="center">
+        <el-table-column label="工单状态" align="center">
           <template slot-scope="scope">
             <el-tag v-if="scope.row.statusName === '未开始'" type="info">未开始</el-tag>
             <el-tag v-else-if="scope.row.statusName === '进行中'">进行中</el-tag>
@@ -147,9 +146,9 @@
         </el-table-column>
         <!-- <el-table-column label="当前审批" prop="" align="center" /> -->
         <el-table-column label="创建人" prop="createdBy" align="center" />
-        <el-table-column label="任务周期(天)" prop="period" align="center" width="100" />
+        <el-table-column label="处理周期(天)" prop="period" align="center" width="110" />
         <el-table-column label="截止时间" prop="closeTime" align="center" />
-        <el-table-column label="任务进度" align="center">
+        <el-table-column label="处理进度" align="center">
           <template slot-scope="scope">
             <el-progress :percentage="scope.row.taskProcess"></el-progress>
           </template>
@@ -163,7 +162,7 @@
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item command="approval">审批</el-dropdown-item>
                 <el-dropdown-item command="approvalProgress">审批进度</el-dropdown-item>
-                <el-dropdown-item command="setTask">任务设置</el-dropdown-item>
+                <el-dropdown-item command="setTask">工单设置</el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
           </template>
@@ -194,9 +193,9 @@
       :projectId="projectData && projectData.projectId"
     />
     <!-- 导入任务对话框 -->
-    <el-dialog title="导入任务" :visible.sync="importTaskDialogVisible" width="50%">
+    <el-dialog title="导入运维工单" :visible.sync="importTaskDialogVisible" width="50%">
       <h3>第一步：下载模板并填写</h3>
-      <p>请先下载「任务模板」并按照模板填写后再上传。</p>
+      <p>请先下载「运维工单模板」并按照模板填写后再上传。</p>
       <el-button @click="downloadTaskTemplate">下载模板</el-button>
       <h3>第二步：上传填写好的文件</h3>
       <el-upload
@@ -383,10 +382,10 @@ export default {
       this.getTableData()
     },
     changeSearchProject(projectId) {
-      this.stageCodeOptions = [{ stageName: "全部阶段", stageCode: undefined }]
+      this.stageCodeOptions = [{ stageName: "全部环境", stageCode: undefined }]
       getStageListApi(projectId).then((res) => {
         // 查询阶段列表
-        this.stageCodeOptions = [{ stageName: "全部阶段", stageCode: undefined }, ...res.data]
+        this.stageCodeOptions = [{ stageName: "全部环境", stageCode: undefined }, ...res.data]
       })
     },
 
@@ -400,7 +399,7 @@ export default {
         data.taskIdList.push(this.multipleSelection[i].taskId)
       }
       this.$modal
-        .confirm(`是否确认删除所选任务？`)
+        .confirm(`是否确认删除所选工单？`)
         .then(() => {
           return deleteTaskApi(data)
         })
@@ -413,7 +412,7 @@ export default {
     },
     exportTask() {
       if (this.multipleSelection.length === 0) {
-        this.download("/project/task/exportAll", {}, "所有任务.xlsx")
+        this.download("/project/task/exportAll", {}, "所有运维工单.xlsx")
         return
       }
       const data = {
@@ -422,7 +421,7 @@ export default {
       for (let i = 0; i < this.multipleSelection.length; i++) {
         data.taskIds += this.multipleSelection[i].taskId + ","
       }
-      this.download("/project/task/export", data, "任务.xlsx")
+      this.download("/project/task/export", data, "运维工单.xlsx")
     },
 
     /* table-wrapper 模块 */
@@ -466,7 +465,7 @@ export default {
         taskIdList: [row.taskId],
       }
       this.$modal
-        .confirm(`是否确认删除该任务：${row.taskName}？`)
+        .confirm(`是否确认删除该工单：${row.taskName}？`)
         .then(() => {
           return deleteTaskApi(data)
         })
@@ -497,7 +496,7 @@ export default {
       await this.getApprovalSet(row.taskId)
       const approved = this.workFlowable?.approved
       if (approved === undefined || approved === "1") {
-        this.$modal.msgWarning("请先去任务设置页面绑定审批流程")
+        this.$modal.msgWarning("请先在工单设置中绑定变更审批流程")
         return
       }
       this.setTaskId = row.taskId
@@ -546,7 +545,7 @@ export default {
 
     /* 导入任务对话框 */
     downloadTaskTemplate() {
-      this.download("/project/task/downloadTaskTemplate", {}, "任务模板.xlsx")
+      this.download("/project/task/downloadTaskTemplate", {}, "运维工单模板.xlsx")
     },
     handleBeforeUpload(file) {
       // 上传文件之前触发

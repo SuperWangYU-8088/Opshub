@@ -37,6 +37,12 @@
           <router-link to="/user/profile">
             <el-dropdown-item>个人中心</el-dropdown-item>
           </router-link>
+          <router-link :to="{ path: '/user/profile', query: { tab: 'resetPwd' } }">
+            <el-dropdown-item>
+              <i class="el-icon-lock" />
+              <span>修改密码</span>
+            </el-dropdown-item>
+          </router-link>
           <el-dropdown-item @click.native="openNewTab">
             <span>新标签页</span>
           </el-dropdown-item>

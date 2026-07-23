@@ -1,0 +1,34 @@
+OpsHub frontend business acceptance - 2026-07-23
+
+Release directory:
+/opt/opshub/releases/20260723-231159
+
+Frontend package SHA-256:
+e05605e602391cb22592828cdeb93e4321a8fb9d7a5c4901e2d736bec60d93e0
+
+Production build:
+Node.js 16.20.2
+npm 8.19.4
+Build completed with 3 existing warnings and no compile errors.
+
+Server health:
+OpsHub service active
+Redis healthy
+HTTP root 200
+HTTP captcha 200
+Swagger 404
+Druid 404
+
+Browser acceptance:
+- Current-account password page opens from the account menu.
+- Application and work-order pages use OpsHub business wording.
+- Release, change, inspection, and incident templates are selectable.
+- The change template is inserted into the existing description editor.
+- The dashboard contains exactly six real-data areas.
+- A user without approval permission does not call or expose approval actions.
+- Historical project log wording is converted to application/work-order wording for display.
+
+Archived screenshots:
+docs/phase-3/assets/09-current-password.png
+docs/phase-3/assets/10-work-order-templates.png
+docs/phase-3/assets/11-ops-dashboard-six-sections.png

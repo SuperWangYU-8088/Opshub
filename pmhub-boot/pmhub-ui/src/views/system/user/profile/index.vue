@@ -75,6 +75,14 @@ export default {
       activeTab: "userinfo"
     };
   },
+  watch: {
+    '$route.query.tab': {
+      immediate: true,
+      handler(tab) {
+        this.activeTab = tab === 'resetPwd' ? 'resetPwd' : 'userinfo';
+      }
+    }
+  },
   created() {
     this.getUser();
   },

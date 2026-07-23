@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-tabs tab-position="top" :value="finished === 'true' ? 'approval' : 'form'" @tab-click="tabClick">
-      <el-tab-pane label="任务办理" name="approval" v-if="finished === 'true'">
+      <el-tab-pane label="审批办理" name="approval" v-if="finished === 'true'">
         <el-card class="box-card" shadow="hover" v-if="false && taskFormOpen">
           <div slot="header" class="clearfix">
             <span>填写表单</span>
@@ -102,7 +102,7 @@
                     跳转到单据详情
                   </el-button>
                   <el-button type="primary" size="small" @click="handleDownload" v-if="downloadButtonVisible">
-                    下载最终交付物
+                    下载执行附件
                   </el-button>
                 </div>
               </template>
@@ -690,7 +690,7 @@ export default {
       this.$refs["taskForm"].validate((valid) => {
         if (valid) {
           this.userData.type = "delegate"
-          this.userData.title = "委派任务"
+          this.userData.title = "委派审批"
           this.userData.open = true
           this.getTreeSelect()
         }
@@ -701,7 +701,7 @@ export default {
       this.$refs["taskForm"].validate((valid) => {
         if (valid) {
           this.userData.type = "transfer"
-          this.userData.title = "转办任务"
+          this.userData.title = "转办审批"
           this.userData.open = true
           this.getTreeSelect()
         }
@@ -859,7 +859,7 @@ export default {
             projectFileId === "undefined" ||
             fileUrl === "undefined"
           ) {
-            this.$modal.msgError("没有交付物数据")
+            this.$modal.msgError("没有执行附件数据")
             return
           }
           this.download(

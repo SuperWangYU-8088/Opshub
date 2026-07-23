@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card shadow="never" class="title-wrapper">
-      任务名称：<el-input v-model.trim="taskName" @change="updateTaskInfo" size="mini"></el-input>
+      工单名称：<el-input v-model.trim="taskName" @change="updateTaskInfo" size="mini"></el-input>
     </el-card>
     <el-card shadow="never" class="param-wrapper">
       <div class="panel">
@@ -46,7 +46,7 @@
             >
             </el-option>
           </el-select>
-          <span class="title">所属项目</span>
+          <span class="title">所属应用</span>
         </div>
       </div>
       <div class="panel">
@@ -76,7 +76,7 @@
             <el-option v-for="(item, index) in statusOptions" :key="index" :label="item.label" :value="item.value">
             </el-option>
           </el-select>
-          <span class="title">任务状态</span>
+          <span class="title">工单状态</span>
         </div>
       </div>
       <div class="panel">
@@ -105,14 +105,14 @@
             <el-option v-for="(item, index) in stageOptions" :key="index" :label="item.stageName" :value="item.stageId">
             </el-option>
           </el-select>
-          <span class="title">所属阶段</span>
+          <span class="title">运行环境</span>
         </div>
       </div>
       <div class="panel">
         <i class="el-icon-collection-tag" style="font-size: 40px; color: #409eff" />
         <div class="content">
           <el-input v-model.trim="param.taskFlow" @change="updateTaskInfo" size="mini"></el-input>
-          <span class="title">所属流程</span>
+          <span class="title">处理流程</span>
         </div>
       </div>
     </el-card>
@@ -124,9 +124,9 @@
         </el-card>
         <el-card shadow="never" class="basic-wrapper">
           <el-descriptions :column="1" title="基础信息">
-            <el-descriptions-item label="所属项目">{{ basic.projectName }}</el-descriptions-item>
-            <el-descriptions-item label="所属阶段">{{ basic.stageName }}</el-descriptions-item>
-            <el-descriptions-item label="所属流程">{{ basic.taskFlow }}</el-descriptions-item>
+            <el-descriptions-item label="所属应用">{{ basic.projectName }}</el-descriptions-item>
+            <el-descriptions-item label="运行环境">{{ basic.stageName }}</el-descriptions-item>
+            <el-descriptions-item label="处理流程">{{ basic.taskFlow }}</el-descriptions-item>
             <el-descriptions-item label="创建者">{{ basic.executor }}</el-descriptions-item>
             <el-descriptions-item label="创建时间">{{ basic.createdTime }}</el-descriptions-item>
             <el-descriptions-item label="更新时间">{{ basic.updatedTime }}</el-descriptions-item>
@@ -174,8 +174,8 @@
         </el-card>
         <el-card shadow="never" class="subtask-wrapper">
           <template slot="header">
-            <span>子任务</span>
-            <el-button type="text" @click="createSubTaskDialogVisible = true">添加</el-button>
+            <span>执行步骤</span>
+            <el-button type="text" @click="createSubTaskDialogVisible = true">添加步骤</el-button>
           </template>
           <div
             class="item"
@@ -192,9 +192,9 @@
         </el-card>
         <el-card shadow="never" class="deliverable-wrapper">
           <template slot="header">
-            <span>交付物</span>
+            <span>执行附件</span>
             <div>
-              <el-button type="text" @click="importTaskFileDialogVisible = true">上传交付物</el-button>
+              <el-button type="text" @click="importTaskFileDialogVisible = true">上传执行附件</el-button>
             </div>
           </template>
           <el-table :data="taskFileList">
@@ -216,8 +216,8 @@
           <el-radio-group v-model="dynamicRadio" @input="changeDynamicRadio">
             <el-radio-button :label="-1">全部</el-radio-button>
             <el-radio-button :label="1">变更记录</el-radio-button>
-            <el-radio-button :label="2">交付物</el-radio-button>
-            <el-radio-button :label="3">评论</el-radio-button>
+            <el-radio-button :label="2">执行附件</el-radio-button>
+            <el-radio-button :label="3">处理记录</el-radio-button>
           </el-radio-group>
           <div class="maxHeight55">
             <div class="item" v-for="(item, index) in taskLogList" :key="index">
@@ -241,7 +241,7 @@
             <input
               v-model="tributeValue"
               type="text"
-              placeholder="@提及任务成员，Ctrl + Enter 发表评论"
+              placeholder="@提及工单成员，Ctrl + Enter 提交处理记录"
               @keydown.enter="enterTribute"
             />
           </vue-tribute>
@@ -259,12 +259,12 @@
       :taskId="this.taskId"
     />
     <!-- 上传交付物对话框 -->
-    <el-dialog title="上传交付物" :visible.sync="importTaskFileDialogVisible" width="50%">
-      <h3>第一步：下载交付物模板</h3>
-      <p>请先下载「交付物模板」并按照模板要求上传交付物。</p>
-      <p>提示：若无交付物模板，请联系项目经理；若无需模板，请直接第二步导入交付物</p>
+    <el-dialog title="上传执行附件" :visible.sync="importTaskFileDialogVisible" width="50%">
+      <h3>第一步：下载执行附件模板</h3>
+      <p>请先下载「执行附件模板」并按照模板要求准备附件。</p>
+      <p>若当前工单未设置附件模板，可直接执行第二步。</p>
       <el-button @click="downloadTaskTemplate">下载模板</el-button>
-      <h3>第二步：上传交付物</h3>
+      <h3>第二步：上传执行附件</h3>
       <el-upload
         :action="uploadFileUrl"
         :headers="uploadFileHeaders"
@@ -526,7 +526,7 @@ export default {
       }
       updateTaskDetailApi(data)
         .then((res) => {
-          this.$modal.msgSuccess("修改任务成功")
+          this.$modal.msgSuccess("修改工单成功")
         })
         .finally(() => {
           // 无论是否成功，都重新初始化当前页面的数据
@@ -694,7 +694,7 @@ export default {
           comment: this.tributeValue,
           userIdList: [],
         }).then((res) => {
-          this.$modal.msgSuccess("评论成功")
+          this.$modal.msgSuccess("处理记录提交成功")
           this.tributeValue = ""
           this.getTaskLog()
         })

@@ -3,16 +3,15 @@
     <el-tab-pane label="概况" name="概况">
       <Overview :projectData="projectData" />
     </el-tab-pane>
-    <el-tab-pane label="任务" name="任务">
+    <el-tab-pane label="运维工单" name="运维工单">
       <Task :projectData="projectData" />
     </el-tab-pane>
-    <el-tab-pane label="文件" name="文件">
+    <el-tab-pane label="文档与附件" name="文档与附件">
       <File :projectData="projectData" />
     </el-tab-pane>
-    <el-tab-pane label="成员" name="成员">
+    <el-tab-pane label="应用成员" name="应用成员">
       <Member :projectData="projectData" />
     </el-tab-pane>
-    <el-tab-pane label="甘特图" name="甘特图">敬请期待</el-tab-pane>
   </el-tabs>
 </template>
 
@@ -35,7 +34,7 @@ export default {
   },
   methods: {
     handleClick({ name }) {
-      if (name === "任务") {
+      if (name === "运维工单") {
         // this.$router.push({ path: "/pmhub-project/my-task", query: { test: "test" } })
       } else if (name === "物料") {
        
@@ -44,9 +43,11 @@ export default {
   },
   created() {
     const targetTab = this.$route.query.tab
-    const allowedTabs = ['概况', '任务', '文件', '成员']
-    if (allowedTabs.includes(targetTab)) {
-      this.activeName = targetTab
+    const legacyTabs = { '任务': '运维工单', '文件': '文档与附件', '成员': '应用成员' }
+    const allowedTabs = ['概况', '运维工单', '文档与附件', '应用成员']
+    const normalizedTab = legacyTabs[targetTab] || targetTab
+    if (allowedTabs.includes(normalizedTab)) {
+      this.activeName = normalizedTab
     }
     // 第一种: 获取缓存的项目数据
     // const data = this.$cache.session.getJSON("projectData")

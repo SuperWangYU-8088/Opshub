@@ -1,8 +1,8 @@
 <template>
   <div>
-    <el-dialog title="任务设置" :visible.sync="visible" width="1200px" :before-close="handleClose" @open="handleOpen">
+    <el-dialog title="工单设置" :visible.sync="visible" width="1200px" :before-close="handleClose" @open="handleOpen">
       <el-tabs tab-position="left" v-model="tabActiveName">
-        <el-tab-pane label="交付物模板" name="交付物模板" class="deliverable-wrapper" v-if="taskId">
+        <el-tab-pane label="执行附件模板" name="执行附件模板" class="deliverable-wrapper" v-if="taskId">
           <el-card shadow="never">
             <el-upload
               :action="uploadFileUrl"
@@ -14,7 +14,7 @@
               :on-success="handleUploadSuccess"
               :on-error="handleUploadError"
             >
-              <el-button type="text">上传交付物模板</el-button>
+              <el-button type="text">上传执行附件模板</el-button>
             </el-upload>
           </el-card>
           <el-card shadow="never">
@@ -32,7 +32,7 @@
             </el-table>
           </el-card>
         </el-tab-pane>
-        <el-tab-pane label="审批设置" name="审批设置" class="approval-wrapper">
+        <el-tab-pane label="变更审批" name="变更审批" class="approval-wrapper">
           <el-card shadow="never">
             <el-radio-group v-model="isApproval">
               <el-radio :label="false">无需审批</el-radio>
@@ -172,7 +172,7 @@ export default {
   watch: {
     taskId: {
       handler(val) {
-        this.tabActiveName = val ? "交付物模板" : "审批设置"
+        this.tabActiveName = val ? "执行附件模板" : "变更审批"
       },
       immediate: true,
     },
