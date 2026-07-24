@@ -3,6 +3,9 @@
     <!-- search-wrapper 模块 -->
     <el-card shadow="never" class="search-wrapper">
       <el-form ref="searchFormRef" :inline="true" :model="searchData">
+        <el-form-item prop="workOrderNo" label="工单编号">
+          <el-input v-model="searchData.workOrderNo" placeholder="请输入工单编号" />
+        </el-form-item>
         <el-form-item prop="taskName" label="工单名称">
           <el-input v-model="searchData.taskName" placeholder="请输入工单名称" />
         </el-form-item>
@@ -72,6 +75,24 @@
             </el-option>
           </el-select>
         </el-form-item>
+        <el-form-item prop="workOrderType" label="工单类型">
+          <el-select v-model="searchData.workOrderType" placeholder="请选择">
+            <el-option label="全部类型" :value="undefined" />
+            <el-option label="发布工单" value="release" />
+            <el-option label="变更工单" value="change" />
+            <el-option label="巡检工单" value="inspection" />
+            <el-option label="故障工单" value="incident" />
+          </el-select>
+        </el-form-item>
+        <el-form-item prop="riskLevel" label="风险等级">
+          <el-select v-model="searchData.riskLevel" placeholder="请选择">
+            <el-option label="全部等级" :value="undefined" />
+            <el-option label="低风险" value="low" />
+            <el-option label="中风险" value="medium" />
+            <el-option label="高风险" value="high" />
+            <el-option label="重大风险" value="critical" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button v-if="!isProjectInfo" @click="handleResetForm('searchFormRef')">重置</el-button>
@@ -98,25 +119,22 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55"> </el-table-column>
+        <el-table-column label="工单编号" prop="workOrderNo" align="center" min-width="190" show-overflow-tooltip />
         <el-table-column label="工单名称" prop="taskName" align="center" />
+        <el-table-column label="类型" align="center" width="95">
+          <template slot-scope="scope">{{ workOrderTypeLabel(scope.row.workOrderType) }}</template>
+        </el-table-column>
+        <el-table-column label="风险" align="center" width="90">
+          <template slot-scope="scope">
+            <el-tag :type="riskTagType(scope.row.riskLevel)" size="small">{{ riskLevelLabel(scope.row.riskLevel) }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="所属应用" prop="projectName" align="center" />
         <el-table-column label="运行环境" prop="stageName" align="center" />
         <el-table-column label="执行人" prop="executor" align="center" />
-        <el-table-column label="执行状态" align="center">
-          <template slot-scope="scope">
-            <el-tag v-if="scope.row.executeStatusName === '未开始'" type="info">未开始</el-tag>
-            <el-tag v-else-if="scope.row.executeStatusName === '进行中'">进行中</el-tag>
-            <el-tag v-else-if="scope.row.executeStatusName === '已完成'" type="success">已完成</el-tag>
-            <span v-else>{{ scope.row.executeStatusName }}</span>
-          </template>
-        </el-table-column>
         <el-table-column label="工单状态" align="center">
           <template slot-scope="scope">
-            <el-tag v-if="scope.row.statusName === '未开始'" type="info">未开始</el-tag>
-            <el-tag v-else-if="scope.row.statusName === '进行中'">进行中</el-tag>
-            <el-tag v-else-if="scope.row.statusName === '已完成'" type="success">已完成</el-tag>
-            <el-tag v-else-if="scope.row.statusName === '已逾期'" type="danger">已逾期</el-tag>
-            <span v-else>{{ scope.row.statusName }}</span>
+            <el-tag :type="opsStatusTagType(scope.row.opsStatus)">{{ scope.row.opsStatusName }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="优先级" align="center" width="150">
@@ -160,9 +178,9 @@
             <el-dropdown @command="(command) => handleCommand(command, scope.row)">
               <el-button type="text" icon="el-icon-d-arrow-right">更多</el-button>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item command="approval">审批</el-dropdown-item>
-                <el-dropdown-item command="approvalProgress">审批进度</el-dropdown-item>
-                <el-dropdown-item command="setTask">工单设置</el-dropdown-item>
+                <el-dropdown-item v-if="scope.row.opsStatus === 'DRAFT'" command="approval">发起审批</el-dropdown-item>
+                <el-dropdown-item v-if="scope.row.workFlowable && scope.row.workFlowable.procInsId" command="approvalProgress">审批进度</el-dropdown-item>
+                <el-dropdown-item v-if="scope.row.opsStatus === 'DRAFT'" command="setTask">工单设置</el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
           </template>
@@ -223,8 +241,8 @@
       :visible.sync="startDialogVisible"
       :taskId="setTaskId"
       :workFlowable="workFlowable"
-      :getTableData="getTableData"
       :info="info"
+      @success="getTableData"
     />
   </div>
 </template>
@@ -266,12 +284,16 @@ export default {
 
       /* search-wrapper 模块 */
       searchData: {
+        workOrderNo: "",
         taskName: "",
+        workOrderType: undefined,
+        riskLevel: undefined,
         projectId: undefined,
         stageCode: undefined,
         executor: "",
         createdBy: "",
         executeStatus: undefined,
+        opsStatus: undefined,
         status: undefined,
         taskPriority: undefined,
       },
@@ -377,6 +399,13 @@ export default {
     }
   },
   methods: {
+    opsStatusTagType(status) {
+      if (status === "CLOSED" || status === "ROLLED_BACK") return "success"
+      if (status === "APPROVING" || status === "EXECUTING") return "primary"
+      if (status === "ROLLBACK_REQUIRED") return "danger"
+      if (status === "PENDING_VERIFY") return "warning"
+      return "info"
+    },
     applyMenuViewFilter() {
       const currentNickName = this.$store.getters.nickName
       if (this.menuView === 'todo') {
@@ -384,7 +413,7 @@ export default {
       } else if (this.menuView === 'created') {
         this.searchData.createdBy = currentNickName
       } else if (this.menuView === 'finished') {
-        this.searchData.executeStatus = 2
+        this.searchData.opsStatus = 'CLOSED'
       }
     },
     /* search-wrapper 模块 */
@@ -447,11 +476,15 @@ export default {
         pageNum: this.currentPage,
         pageSize: this.pageSize,
         taskName: this.searchData.taskName,
+        workOrderNo: this.searchData.workOrderNo,
+        workOrderType: this.searchData.workOrderType,
+        riskLevel: this.searchData.riskLevel,
         projectId: this.searchData.projectId,
         stageCode: this.searchData.stageCode,
         executor: this.searchData.executor,
         createdBy: this.searchData.createdBy,
         executeStatus: this.searchData.executeStatus,
+        opsStatus: this.searchData.opsStatus,
         status: this.searchData.status,
         taskPriority: this.searchData.taskPriority,
       })
@@ -468,6 +501,15 @@ export default {
     },
     handleRowClick(row, column) {
       this.handleInfo(row)
+    },
+    workOrderTypeLabel(value) {
+      return { release: "发布", change: "变更", inspection: "巡检", incident: "故障" }[value] || value || "-"
+    },
+    riskLevelLabel(value) {
+      return { low: "低", medium: "中", high: "高", critical: "重大" }[value] || value || "-"
+    },
+    riskTagType(value) {
+      return { low: "success", medium: "warning", high: "danger", critical: "danger" }[value] || "info"
     },
     handleSelectionChange(val) {
       this.multipleSelection = val
@@ -507,6 +549,10 @@ export default {
       }
     },
     async handleApproved(row) {
+      if (row.opsStatus !== "DRAFT") {
+        this.$modal.msgWarning("只有草稿状态的工单可以发起审批")
+        return
+      }
       // 修改说明：之前是在列表中获取 workFlowable 相关数据以得到拿到对应审批表单所需的参数，现在修改为调用一个接口获取对应参数
       await this.getApprovalSet(row.taskId)
       const approved = this.workFlowable?.approved

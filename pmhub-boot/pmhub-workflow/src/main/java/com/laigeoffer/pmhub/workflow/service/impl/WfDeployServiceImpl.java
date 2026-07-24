@@ -312,36 +312,6 @@ public class WfDeployServiceImpl extends FlowServiceFactory implements IWfDeploy
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void insertApprovalSet() {
-        LambdaQueryWrapper<WfTaskProcess> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(WfTaskProcess::getType, ProjectStatusEnum.TASK.getStatusName());
-        List<WfTaskProcess> list = wfTaskProcessMapper.selectList(queryWrapper);
-        if (CollectionUtils.isNotEmpty(list)) {
-            log.info("开始优化的任务审批设置的数量:{}", list.size());
-            list.forEach(wfTaskProcess -> {
-                MaterialsApprovalSet materialsApprovalSet = new MaterialsApprovalSet();
-                materialsApprovalSet.setType(ProjectStatusEnum.TASK.getStatusName());
-                materialsApprovalSet.setApproved(wfTaskProcess.getApproved());
-                materialsApprovalSet.setDefinitionId(wfTaskProcess.getDefinitionId());
-                materialsApprovalSet.setDeploymentId(wfTaskProcess.getDeploymentId());
-                materialsApprovalSet.setCreatedBy(wfTaskProcess.getCreatedBy());
-                materialsApprovalSet.setCreatedTime(wfTaskProcess.getCreatedTime());
-                materialsApprovalSet.setUpdatedBy(wfTaskProcess.getUpdatedBy());
-                materialsApprovalSet.setUpdatedTime(wfTaskProcess.getUpdatedTime());
-                materialsApprovalSet.setExtraId(wfTaskProcess.getExtraId());
-                materialsApprovalSetMapper.insert(materialsApprovalSet);
-                if ("1".equals(wfTaskProcess.getApproved())) {
-                    wfTaskProcessMapper.deleteById(wfTaskProcess);
-                    log.info("开始删除的任务id:{}", wfTaskProcess.getTaskId());
-                }
-            });
-            log.info("结束优化的任务审批设置");
-        }
-
-    }
-
-    @Override
     public WfTaskProcess insertWfTaskProcess(String extraId, String type, String approved, String definitionId, String deploymentId) {
         LambdaQueryWrapper<WfTaskProcess> qw = new LambdaQueryWrapper<>();
         qw.eq(WfTaskProcess::getExtraId, extraId).eq(WfTaskProcess::getType, type);

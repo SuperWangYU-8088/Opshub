@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.laigeoffer.pmhub.common.core.domain.entity.SysUser;
 import com.laigeoffer.pmhub.common.enums.OAMessageStatusEnum;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.OAUtils;
 import com.laigeoffer.pmhub.common.utils.SecurityUtils;
@@ -462,8 +463,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             wfTaskProcessMapper.updateById(wfTaskProcess);
             // 更新审核状态
             wfTaskProcessMapper.updateProcessState2(wfTaskProcess.getExtraId());
-            // 取消修改任务状态为未开始
-            wfTaskProcessMapper.updateTaskStatus2(wfTaskProcess.getExtraId());
+            wfTaskProcessMapper.updateOpsStatus(wfTaskProcess.getExtraId(), OpsWorkOrderStatusEnum.DRAFT.getStatus());
         }
         // 取消报废流程之后更新相应的审批申请
 //        LambdaQueryWrapper<WfMaterialsScrappedProcess> qw2 = new LambdaQueryWrapper<>();

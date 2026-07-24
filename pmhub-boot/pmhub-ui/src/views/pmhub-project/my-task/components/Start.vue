@@ -200,8 +200,8 @@ export default {
         const url = encodeURIComponent(`${INFO_URL}?taskId=${this.taskId}`)
         startProcessApi(this.taskId, this.workFlowable?.definitionId, url, JSON.stringify(data.valData)).then((res) => {
           this.$modal.msgSuccess(res.msg)
-          this.getTableData()
           this.handleClose()
+          this.$emit("success")
         })
       }
     },

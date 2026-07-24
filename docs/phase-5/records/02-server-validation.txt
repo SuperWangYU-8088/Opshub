@@ -1,0 +1,17 @@
+OpsHub fifth-phase server validation
+Date: 2026-07-24
+
+Production HTTP 18080: 200
+Compose HTTP 18081: 200
+Compose HTTPS 18443: 200
+MySQL: healthy
+Redis: healthy
+Backend: healthy
+Web: healthy
+Login: PASS
+Routes: PASS
+Anonymous dangerous endpoints: blocked
+Object authorization: 403 for unrelated member
+Flowable business key: matched work-order ID
+Production release: /opt/opshub/releases/20260724-114000-phase5
+Previous release: /opt/opshub/releases/20260724-085001

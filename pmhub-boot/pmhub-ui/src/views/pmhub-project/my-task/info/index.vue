@@ -50,32 +50,9 @@
         </div>
       </div>
       <div class="panel">
-        <i v-if="param.executeStatus === 0" class="el-icon-remove-outline" style="font-size: 40px; color: #e6a23c" />
-        <i v-else-if="param.executeStatus === 1" class="el-icon-time" style="font-size: 40px; color: #409eff" />
-        <i v-else class="el-icon-circle-check" style="font-size: 40px; color: #67c23a" />
+        <i class="el-icon-s-operation" style="font-size: 40px; color: #409eff" />
         <div class="content">
-          <el-select v-model="param.executeStatus" @change="updateTaskInfo" size="mini">
-            <el-option
-              v-for="(item, index) in executeStatusOptions"
-              :key="index"
-              :label="item.label"
-              :value="item.value"
-            >
-            </el-option>
-          </el-select>
-          <span class="title">执行状态</span>
-        </div>
-      </div>
-      <div class="panel">
-        <i v-if="param.status === 0" class="el-icon-remove-outline" style="font-size: 40px; color: #e6a23c" />
-        <i v-else-if="param.status === 1" class="el-icon-time" style="font-size: 40px; color: #409eff" />
-        <i v-else-if="param.status === 2" class="el-icon-circle-check" style="font-size: 40px; color: #67c23a" />
-        <i v-else class="el-icon-warning-outline" style="font-size: 40px; color: #f56c6c" />
-        <div class="content">
-          <el-select v-model="param.status" @change="updateTaskInfo" size="mini">
-            <el-option v-for="(item, index) in statusOptions" :key="index" :label="item.label" :value="item.value">
-            </el-option>
-          </el-select>
+          <el-tag :type="opsStatusTagType(param.opsStatus)">{{ param.opsStatusName }}</el-tag>
           <span class="title">工单状态</span>
         </div>
       </div>
@@ -116,8 +93,68 @@
         </div>
       </div>
     </el-card>
+    <div v-if="availableTransitions.length" class="status-actions">
+      <el-button
+        v-for="action in availableTransitions"
+        :key="action.status"
+        :type="action.type"
+        :icon="action.icon"
+        @click="transitionStatus(action)"
+      >{{ action.label }}</el-button>
+    </div>
     <el-row :gutter="20">
       <el-col :span="12" class="maxHeight70">
+        <el-card shadow="never" class="structured-wrapper">
+          <template slot="header"><span>变更信息</span></template>
+          <el-form label-position="top">
+            <el-row :gutter="12">
+              <el-col :span="8">
+                <el-form-item label="工单编号"><el-input v-model="structured.workOrderNo" disabled /></el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="工单类型">
+                  <el-select v-model="structured.workOrderType" @change="updateTaskInfo">
+                    <el-option label="发布工单" value="release" />
+                    <el-option label="变更工单" value="change" />
+                    <el-option label="巡检工单" value="inspection" />
+                    <el-option label="故障工单" value="incident" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="风险等级">
+                  <el-select v-model="structured.riskLevel" @change="updateTaskInfo">
+                    <el-option label="低风险" value="low" />
+                    <el-option label="中风险" value="medium" />
+                    <el-option label="高风险" value="high" />
+                    <el-option label="重大风险" value="critical" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-form-item label="影响范围">
+              <el-input v-model="structured.impactScope" type="textarea" :rows="2" @change="updateTaskInfo" />
+            </el-form-item>
+            <el-form-item label="验证方案">
+              <el-input v-model="structured.verificationPlan" type="textarea" :rows="3" @change="updateTaskInfo" />
+            </el-form-item>
+            <el-form-item label="回滚方案">
+              <el-input v-model="structured.rollbackPlan" type="textarea" :rows="3" @change="updateTaskInfo" />
+            </el-form-item>
+            <el-row :gutter="12">
+              <el-col :span="12">
+                <el-form-item label="计划开始时间">
+                  <el-date-picker v-model="structured.plannedStartTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss" @change="updateTaskInfo" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="计划结束时间">
+                  <el-date-picker v-model="structured.plannedEndTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss" @change="updateTaskInfo" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+        </el-card>
         <el-card shadow="never" class="description-wrapper">
           <div style="font-size: 16px; font-weight: bold; margin-bottom: 20px">描述</div>
           <editor v-model="description" :min-height="192" @input="updateTaskInfoStabilization" />
@@ -289,6 +326,7 @@ import {
   getTaskDetailApi,
   getTaskExecutorListApi,
   updateTaskDetailApi,
+  transitionTaskStatusApi,
   getTaskLogApi,
   getTaskUserListApi,
   addTaskCommentApi,
@@ -318,6 +356,8 @@ export default {
         projectId: "",
         executeStatus: "",
         status: "",
+        opsStatus: "",
+        opsStatusName: "",
         taskPriority: "",
         projectStageId: "",
         taskFlow: "",
@@ -326,40 +366,6 @@ export default {
       userOptions: [],
       // 所属项目需要的下拉框数据
       projectOptions: [],
-      // 执行状态需要的下拉框数据
-      executeStatusOptions: [
-        {
-          label: "未开始",
-          value: 0,
-        },
-        {
-          label: "进行中",
-          value: 1,
-        },
-        {
-          label: "已完成",
-          value: 2,
-        },
-      ],
-      // 任务状态需要的下拉框数据
-      statusOptions: [
-        {
-          label: "未开始",
-          value: 0,
-        },
-        {
-          label: "进行中",
-          value: 1,
-        },
-        {
-          label: "已完成",
-          value: 2,
-        },
-        {
-          label: "已逾期",
-          value: 3,
-        },
-      ],
       // 优先级需要的下拉框数据
       taskPriorityOptions: [
         {
@@ -389,6 +395,17 @@ export default {
       /* 描述模块 */
       description: "",
       timerId: undefined,
+
+      structured: {
+        workOrderNo: "",
+        workOrderType: "change",
+        riskLevel: "medium",
+        impactScope: "",
+        verificationPlan: "",
+        rollbackPlan: "",
+        plannedStartTime: "",
+        plannedEndTime: "",
+      },
 
       /* 基础信息模块 */
       basic: {
@@ -433,7 +450,46 @@ export default {
       },
     }
   },
+  computed: {
+    availableTransitions() {
+      const transitions = {
+        READY_TO_EXECUTE: [
+          { status: "EXECUTING", label: "开始执行", type: "primary", icon: "el-icon-video-play" },
+        ],
+        EXECUTING: [
+          { status: "PENDING_VERIFY", label: "提交验证", type: "success", icon: "el-icon-finished" },
+          { status: "ROLLBACK_REQUIRED", label: "发起回滚", type: "danger", icon: "el-icon-refresh-left" },
+        ],
+        PENDING_VERIFY: [
+          { status: "CLOSED", label: "验证通过", type: "success", icon: "el-icon-circle-check" },
+          { status: "ROLLBACK_REQUIRED", label: "验证失败并回滚", type: "danger", icon: "el-icon-refresh-left" },
+        ],
+        ROLLBACK_REQUIRED: [
+          { status: "ROLLED_BACK", label: "确认已回滚", type: "warning", icon: "el-icon-refresh" },
+        ],
+        ROLLED_BACK: [
+          { status: "CLOSED", label: "关闭工单", type: "success", icon: "el-icon-circle-check" },
+        ],
+      }
+      return transitions[this.param.opsStatus] || []
+    },
+  },
   methods: {
+    opsStatusTagType(status) {
+      if (status === "CLOSED" || status === "ROLLED_BACK") return "success"
+      if (status === "APPROVING" || status === "EXECUTING") return "primary"
+      if (status === "ROLLBACK_REQUIRED") return "danger"
+      if (status === "PENDING_VERIFY") return "warning"
+      return "info"
+    },
+    transitionStatus(action) {
+      this.$modal.confirm(`确认执行“${action.label}”操作？`).then(() => {
+        return transitionTaskStatusApi({ taskId: this.taskId, targetStatus: action.status })
+      }).then(() => {
+        this.$modal.msgSuccess("工单状态已更新")
+        this.init()
+      }).catch(() => {})
+    },
     init() {
       // 获取任务详情
       getTaskDetailApi(this.taskId).then((res) => {
@@ -445,11 +501,21 @@ export default {
         this.param.projectId = res.data.projectId
         this.param.executeStatus = res.data.executeStatus
         this.param.status = res.data.status
+        this.param.opsStatus = res.data.opsStatus
+        this.param.opsStatusName = res.data.opsStatusName
         this.param.taskPriority = res.data.taskPriority
         this.param.projectStageId = res.data.projectStageId
         this.param.taskFlow = res.data.taskFlow
         // 描述模块
         this.description = res.data.description
+        this.structured.workOrderNo = res.data.workOrderNo
+        this.structured.workOrderType = res.data.workOrderType || "change"
+        this.structured.riskLevel = res.data.riskLevel || "medium"
+        this.structured.impactScope = res.data.impactScope
+        this.structured.verificationPlan = res.data.verificationPlan
+        this.structured.rollbackPlan = res.data.rollbackPlan
+        this.structured.plannedStartTime = res.data.plannedStartTime
+        this.structured.plannedEndTime = res.data.plannedEndTime
         // 基础信息模块
         this.basic.projectName = res.data.projectName
         this.basic.stageName = res.data.stageName
@@ -512,12 +578,17 @@ export default {
         taskName: this.taskName,
         userId: this.param.userId,
         projectId: this.param.projectId,
-        executeStatus: this.param.executeStatus,
-        status: this.param.status,
         taskPriority: this.param.taskPriority,
         projectStageId: this.param.projectStageId,
         taskFlow: this.param.taskFlow,
         description: this.description,
+        workOrderType: this.structured.workOrderType,
+        riskLevel: this.structured.riskLevel,
+        impactScope: this.structured.impactScope,
+        verificationPlan: this.structured.verificationPlan,
+        rollbackPlan: this.structured.rollbackPlan,
+        plannedStartTime: this.structured.plannedStartTime,
+        plannedEndTime: this.structured.plannedEndTime,
         beginTime: this.progress.beginTime ? this.progress.beginTime : "",
         endTime: this.progress.endTime ? this.progress.endTime : "",
         closeTime: this.progress.closeTime ? this.progress.closeTime : "",
@@ -712,6 +783,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.status-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
 .el-card {
   margin-bottom: 20px;
 }

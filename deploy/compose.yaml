@@ -22,6 +22,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ${OPSHUB_SCHEMA_FILE:-../pmhub-boot/sql/pmhub_20240305.sql}:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ${OPSHUB_PHASE2_SQL_FILE:-../pmhub-boot/sql/opshub_phase2.sql}:/docker-entrypoint-initdb.d/02-opshub-phase2.sql:ro
+      - ${OPSHUB_PHASE5_SQL_FILE:-../pmhub-boot/sql/opshub_phase5.sql}:/docker-entrypoint-initdb.d/03-opshub-phase5.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
       interval: 10s
@@ -71,6 +72,7 @@ services:
       REDIS_DATABASE: ${REDIS_DATABASE:-0}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       OPSHUB_TOKEN_SECRET: ${OPSHUB_TOKEN_SECRET}
+      OPSHUB_CORS_ALLOWED_ORIGINS: ${OPSHUB_CORS_ALLOWED_ORIGINS:-http://localhost}
       OPSHUB_UPLOAD_PATH: /data/uploadPath
       OPSHUB_LOG_PATH: /data/logs
       JAVA_OPTS: ${JAVA_OPTS:--Xms128m -Xmx512m -Dfile.encoding=UTF-8}
@@ -96,6 +98,12 @@ services:
         condition: service_healthy
     ports:
       - ${OPSHUB_HTTP_PORT:-18081}:80
+      - ${OPSHUB_HTTPS_PORT:-18443}:443
+    environment:
+      OPSHUB_TLS_HOSTNAME: ${OPSHUB_TLS_HOSTNAME:-localhost}
+      OPSHUB_TLS_DAYS: ${OPSHUB_TLS_DAYS:-365}
+    volumes:
+      - ./tls:/etc/nginx/tls
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz | grep -q opshub-web-ok"]
       interval: 10s

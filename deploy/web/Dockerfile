@@ -1,6 +1,11 @@
 FROM nginx:1.25-alpine
 
+RUN apk add --no-cache openssl
+
 COPY nginx/opshub.conf /etc/nginx/conf.d/default.conf
+COPY web/40-ensure-tls.sh /docker-entrypoint.d/40-ensure-tls.sh
 COPY artifacts/web/ /usr/share/nginx/html/
 
-EXPOSE 80
+RUN chmod 755 /docker-entrypoint.d/40-ensure-tls.sh
+
+EXPOSE 80 443

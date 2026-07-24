@@ -8,23 +8,21 @@ $RootDir = (Resolve-Path (Join-Path $DeployDir "..")).Path
 $ArtifactDir = Join-Path $DeployDir "artifacts"
 $Maven = Join-Path $MavenHome "bin\mvn.cmd"
 
-if (-not (Test-Path -LiteralPath $Maven)) { throw "未找到 Maven：$Maven" }
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "未找到 Node.js 16" }
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "未找到 npm" }
+if (-not (Test-Path -LiteralPath $Maven)) { throw "Maven not found: $Maven" }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js 16 not found" }
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "npm not found" }
 
 $NodeMajor = [int]((& node -p "process.versions.node.split('.')[0]").Trim())
-if ($NodeMajor -ne 16) { throw "当前 Node.js 主版本为 $NodeMajor，必须使用 Node.js 16。" }
+if ($NodeMajor -ne 16) { throw "Node.js major version must be 16; current version: $NodeMajor" }
 
 Push-Location (Join-Path $RootDir "pmhub-boot")
 try {
     & $Maven -pl pmhub-admin -am clean package -DskipTests
-    if ($LASTEXITCODE -ne 0) { throw "后端构建失败" }
+    if ($LASTEXITCODE -ne 0) { throw "Backend build failed" }
 } finally { Pop-Location }
 
 Push-Location (Join-Path $RootDir "pmhub-boot\pmhub-ui")
 try {
-    # Windows PowerShell 会把 npm 写入 stderr 的正常警告包装成 NativeCommandError。
-    # 外部命令必须以退出码判断成功与否，不能让 peer dependency 警告中断构建。
     $PreviousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     & npm.cmd ci
@@ -34,8 +32,8 @@ try {
         $NpmBuildExitCode = $LASTEXITCODE
     }
     $ErrorActionPreference = $PreviousErrorActionPreference
-    if ($NpmCiExitCode -ne 0) { throw "前端依赖安装失败" }
-    if ($NpmBuildExitCode -ne 0) { throw "前端生产构建失败" }
+    if ($NpmCiExitCode -ne 0) { throw "Frontend dependency installation failed" }
+    if ($NpmBuildExitCode -ne 0) { throw "Frontend production build failed" }
 } finally { Pop-Location }
 
 New-Item -ItemType Directory -Force -Path $ArtifactDir | Out-Null
@@ -43,7 +41,7 @@ $WebTarget = Join-Path $ArtifactDir "web"
 $ResolvedArtifact = [IO.Path]::GetFullPath($ArtifactDir)
 $ResolvedWeb = [IO.Path]::GetFullPath($WebTarget)
 if (-not $ResolvedWeb.StartsWith($ResolvedArtifact + [IO.Path]::DirectorySeparatorChar)) {
-    throw "前端产物目录超出 deploy/artifacts"
+    throw "Frontend artifact directory is outside deploy/artifacts"
 }
 if (Test-Path -LiteralPath $WebTarget) { Remove-Item -LiteralPath $WebTarget -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $WebTarget | Out-Null
@@ -56,6 +54,6 @@ $IndexHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $WebTarget 
 @(
     "$JarHash  opshub.jar"
     "$IndexHash  web/index.html"
-) | Set-Content -LiteralPath (Join-Path $ArtifactDir "SHA256SUMS") -Encoding utf8
+) | Set-Content -LiteralPath (Join-Path $ArtifactDir "SHA256SUMS") -Encoding Ascii
 
-Write-Host "构建完成：$ArtifactDir"
+Write-Host "Build completed: $ArtifactDir"

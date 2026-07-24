@@ -7,6 +7,9 @@
     <select id="selectStatusByTaskId" resultType="java.lang.Integer">
         select execute_status from pmhub_project_task where id = #{taskId}
     </select>
+    <select id="selectOpsStatusByTaskId" resultType="java.lang.String">
+        select ops_status from pmhub_project_task where id = #{taskId}
+    </select>
     <select id="selectStatusByTaskId2" resultType="java.lang.Integer">
         select status from pmhub_project_task where id = #{taskId}
     </select>
@@ -29,6 +32,11 @@
         <set>
             status = 1
         </set>
+        where id = #{taskId}
+    </update>
+    <update id="updateOpsStatus">
+        update pmhub_project_task
+        set ops_status = #{opsStatus}, updated_time = now()
         where id = #{taskId}
     </update>
     <update id="updateProcessState" parameterType="java.lang.String">

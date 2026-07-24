@@ -12,6 +12,7 @@ import com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO;
 import com.laigeoffer.pmhub.project.domain.vo.project.task.TaskReqVO;
 import com.laigeoffer.pmhub.project.service.ProjectService;
 import com.laigeoffer.pmhub.project.service.ProjectTaskService;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +35,8 @@ public class ProjectController {
     private IWfProcessService processService;
     @Autowired
     private IWfDeployService wfDeployService;
+    @Autowired
+    private ApplicationAccessService applicationAccessService;
 
     /**
      * 增加项目
@@ -55,6 +58,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:edit')")
     @PostMapping("/edit")
     public AjaxResult edit(@RequestBody Project project) {
+        applicationAccessService.requireProjectManage(project.getId());
         projectService.editProject(project);
         return AjaxResult.success();
     }
@@ -131,6 +135,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:delete')")
     @DeleteMapping("/delete")
     public AjaxResult deleteProject(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectManage(projectVO.getProjectId());
         return AjaxResult.success(projectService.deleteProject(projectVO));
     }
 
@@ -142,7 +147,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:detail')")
     @PostMapping("/detail")
     public AjaxResult detail(@RequestBody ProjectVO projectVO) {
-
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectService.detail(projectVO.getProjectId()));
     }
 
@@ -154,6 +159,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:archive')")
     @PostMapping("/archive")
     public AjaxResult archived(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectManage(projectVO.getProjectId());
         projectService.archived(projectVO.getProjectId());
         return AjaxResult.success();
     }
@@ -166,6 +172,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:cancelArchive')")
     @PostMapping("/cancelArchive")
     public AjaxResult cancelArchived(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectManage(projectVO.getProjectId());
         projectService.cancelArchived(projectVO.getProjectId());
         return AjaxResult.success();
     }
@@ -178,6 +185,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:quit')")
     @PostMapping("/quit")
     public AjaxResult quit(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         projectService.quit(projectVO.getProjectId());
         return AjaxResult.success();
     }
@@ -190,7 +198,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:taskStatisticsByDate')")
     @PostMapping("/taskStatisticsByDate")
     public AjaxResult taskStatisticsByDate(@RequestBody ProjectVO projectVO) {
-
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectService.taskStatisticsByDate(projectVO.getProjectId()));
     }
     /**
@@ -201,7 +209,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:detail:taskList')")
     @PostMapping("/detail/taskList")
     public AjaxResult taskList(@RequestBody TaskReqVO taskReqVO) {
-
+        applicationAccessService.requireProjectRead(taskReqVO.getProjectId());
         return AjaxResult.success(projectTaskService.taskList(taskReqVO));
     }
     /**
@@ -212,6 +220,7 @@ public class ProjectController {
     @PostMapping("/updateApprovalSet")
     @PreAuthorize("@ss.hasPermi('project:manage:updateApprovalSet')")
     public AjaxResult updateApprovalSet(@RequestBody ApprovalSetDTO approvalSetDTO) {
+        applicationAccessService.requireProjectManage(approvalSetDTO.getProjectId());
         wfDeployService.updateApprovalSet(approvalSetDTO, ProjectStatusEnum.PROJECT.getStatusName());
         return AjaxResult.success();
     }
@@ -225,6 +234,7 @@ public class ProjectController {
     @PreAuthorize("@ss.hasPermi('project:manage:approve')")
     @PostMapping("/startProjectApprove/{projectId}/{processDefId}")
     public AjaxResult startProjectApproveDefId(@PathVariable(value = "projectId") String projectId, @PathVariable(value = "processDefId") String processDefId, @RequestParam("url") String url, @RequestBody Map<String, Object> variables) {
+        applicationAccessService.requireProjectManage(projectId);
         processService.startProjectProcessByDefId(projectId, processDefId, url, variables);
         return AjaxResult.success("流程启动成功");
 

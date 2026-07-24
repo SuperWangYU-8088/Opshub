@@ -4,6 +4,7 @@ import com.laigeoffer.pmhub.common.core.domain.AjaxResult;
 import com.laigeoffer.pmhub.project.domain.vo.project.member.ProjectMemberReqVO;
 import com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO;
 import com.laigeoffer.pmhub.project.service.ProjectMemberService;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,8 @@ public class ProjectMemberController {
 
     @Autowired
     private ProjectMemberService projectMemberService;
+    @Autowired
+    private ApplicationAccessService applicationAccessService;
 
     /**
      * 添加成员
@@ -27,6 +30,7 @@ public class ProjectMemberController {
     @PreAuthorize("@ss.hasPermi('project:member:inviteMemberList')")
     @PostMapping("/inviteMemberList")
     public AjaxResult inviteMemberList(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectManage(projectVO.getProjectId());
         projectMemberService.inviteMemberList(projectVO);
         return AjaxResult.success();
     }
@@ -39,6 +43,7 @@ public class ProjectMemberController {
     @PreAuthorize("@ss.hasPermi('project:member:removeMemberList')")
     @PostMapping("/removeMemberList")
     public AjaxResult removeMemberList(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectManage(projectVO.getProjectId());
         projectMemberService.removeMemberList(projectVO);
         return AjaxResult.success();
     }
@@ -51,6 +56,7 @@ public class ProjectMemberController {
     @PreAuthorize("@ss.hasPermi('project:member:list')")
     @PostMapping("/member/list")
     public AjaxResult searchMember(@RequestBody ProjectMemberReqVO projectMemberReqVO) {
+        applicationAccessService.requireProjectRead(projectMemberReqVO.getProjectId());
         return AjaxResult.success(projectMemberService.searchMember(projectMemberReqVO));
     }
 
@@ -62,6 +68,7 @@ public class ProjectMemberController {
     @PreAuthorize("@ss.hasPermi('project:member:queryUserList')")
     @PostMapping("/queryUserList")
     public AjaxResult queryUser(@RequestBody ProjectMemberReqVO projectMemberVO) {
+        applicationAccessService.requireProjectManage(projectMemberVO.getProjectId());
         return AjaxResult.success(projectMemberService.queryUserList(projectMemberVO.getProjectId(), projectMemberVO.getKeyword()));
     }
     /**
@@ -72,6 +79,7 @@ public class ProjectMemberController {
     @PreAuthorize("@ss.hasPermi('project:member:queryUserListById')")
     @PostMapping("/member/queryUserListById")
     public AjaxResult queryUserListById(@RequestBody ProjectMemberReqVO projectMemberVO) {
+        applicationAccessService.requireProjectRead(projectMemberVO.getProjectId());
         return AjaxResult.success(projectMemberService.queryUserListById(projectMemberVO.getProjectId()));
     }
 }

@@ -323,7 +323,7 @@ import ProcessViewer from "@/components/ProcessViewer"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 import Treeselect from "@riophae/vue-treeselect"
 import html2canvas from "html2canvas"
-import { jsPDF } from "jspdf"
+import { jsPDF } from "jspdf/dist/jspdf.umd.min"
 import { decrypt } from "@/api/public/public"
 import { formDecryptReg, transformRegStr } from "@/utils/formDecrypt"
 

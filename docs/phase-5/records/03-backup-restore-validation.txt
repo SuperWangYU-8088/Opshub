@@ -1,0 +1,15 @@
+OpsHub backup and restore validation
+Date: 2026-07-24
+
+Production backup batch: 20260724-112508
+Database checksum: OK
+Redis checksum: OK
+Uploads checksum: OK
+
+Compose restore batch: 20260724-113733
+Automatic pre-restore backup: 20260724-113735
+Temporary database validation: PASS
+Database restore: PASS
+Redis volume restore: PASS
+Upload volume restore: PASS
+Post-restore health check: PASS

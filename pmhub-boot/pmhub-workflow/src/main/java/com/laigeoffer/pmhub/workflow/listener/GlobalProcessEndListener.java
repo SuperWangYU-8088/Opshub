@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.laigeoffer.pmhub.common.core.domain.entity.SysUser;
 import com.laigeoffer.pmhub.common.enums.OAMessageStatusEnum;
 import com.laigeoffer.pmhub.common.enums.ProjectStatusEnum;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.utils.OAUtils;
 import com.laigeoffer.pmhub.common.utils.StringUtils;
 import com.laigeoffer.pmhub.oa.domain.workWx.dto.body.result.ProcessReturnDTO;
@@ -101,14 +102,14 @@ public class GlobalProcessEndListener extends AbstractFlowableEngineEventListene
             taskCompletedStateVO.setTaskTypeDesc(TaskCompletedStateEnum.STOP.toString());
             taskCompletedStateVO.setTaskMessage("任务因其它原因已终止");
         }
-        // 审批通过更新任务状态为已完成
+        // Approval completion unlocks execution; it does not close the work order.
         if (TaskCompletedStateEnum.PASS.toString().equals(taskCompletedStateVO.getTaskTypeDesc())) {
             LambdaQueryWrapper<WfTaskProcess> qw = new LambdaQueryWrapper<>();
             qw.eq(WfTaskProcess::getInstanceId, instId).eq(WfTaskProcess::getType, type);
             WfTaskProcess wfTaskProcess = wfTaskProcessMapper.selectOne(qw);
             if (ObjectUtil.isNotEmpty(wfTaskProcess)) {
                 if (ProjectStatusEnum.TASK.getStatusName().equals(type)) {
-                    wfTaskProcessMapper.updateTaskStatus(wfTaskProcess.getExtraId());
+                    wfTaskProcessMapper.updateOpsStatus(wfTaskProcess.getExtraId(), OpsWorkOrderStatusEnum.READY_TO_EXECUTE.getStatus());
                     LogFactory.get().info("更新项目任务id:{}", wfTaskProcess.getExtraId());
                 } else if (ProcessUtils.SUPPLIER_APPROVAL_TYPE.equals(type)) {
                     wfTaskProcessMapper.updateProviderStatus(wfTaskProcess.getExtraId());
@@ -152,8 +153,7 @@ public class GlobalProcessEndListener extends AbstractFlowableEngineEventListene
                     wfTaskProcessMapper.updateProcessState2(wfTaskProcess.getExtraId());
                     LogFactory.get().info("更新单据编号id:{}", wfTaskProcess.getExtraId());
                 } else {
-                    // 将任务状态改为未开始
-                    wfTaskProcessMapper.updateTaskStatus2(wfTaskProcess.getExtraId());
+                    wfTaskProcessMapper.updateOpsStatus(wfTaskProcess.getExtraId(), OpsWorkOrderStatusEnum.DRAFT.getStatus());
                     LogFactory.get().info("更新项目任务状态id:{}", wfTaskProcess.getExtraId());
                 }
             }

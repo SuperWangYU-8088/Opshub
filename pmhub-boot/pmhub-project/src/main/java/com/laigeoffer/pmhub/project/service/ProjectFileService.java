@@ -8,6 +8,7 @@ import com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileReqVO;
 import com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
@@ -22,5 +23,5 @@ public interface ProjectFileService extends IService<ProjectFile> {
 
     void rename(ProjectFileReqVO projectFileReqVO);
 
-    void batchDownload(String totalZip, List<String> paths) throws IOException;
+    void batchDownload(List<String> paths, OutputStream outputStream) throws IOException;
 }

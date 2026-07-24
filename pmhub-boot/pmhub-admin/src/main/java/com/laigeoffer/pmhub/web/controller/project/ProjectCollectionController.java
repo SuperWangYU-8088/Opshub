@@ -3,6 +3,7 @@ package com.laigeoffer.pmhub.web.controller.project;
 import com.laigeoffer.pmhub.common.core.domain.AjaxResult;
 import com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO;
 import com.laigeoffer.pmhub.project.service.ProjectCollectionService;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,8 @@ public class ProjectCollectionController {
 
     @Autowired
     private ProjectCollectionService projectCollectionService;
+    @Autowired
+    private ApplicationAccessService applicationAccessService;
 
     /**
      * 收藏项目
@@ -30,7 +33,7 @@ public class ProjectCollectionController {
     @PreAuthorize("@ss.hasPermi('project:manage:collect')")
     @PostMapping("/collect")
     public AjaxResult collectProject(@RequestBody ProjectVO projectVO) {
-
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectCollectionService.collectProject(projectVO));
     }
 
@@ -42,7 +45,7 @@ public class ProjectCollectionController {
     @PreAuthorize("@ss.hasPermi('project:manage:cancelCollect')")
     @PostMapping("/cancelCollect")
     public AjaxResult cancelCollectProject(@RequestBody ProjectVO projectVO) {
-
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectCollectionService.cancelCollectProject(projectVO));
     }
 }

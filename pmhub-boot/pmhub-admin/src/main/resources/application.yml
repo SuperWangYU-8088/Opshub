@@ -16,6 +16,9 @@ pmhub:
   # Mac /usr/local/pmhub/uploadPath
   # Win D:/pmhub/uploadPath
   profile: /data/uploadPath
+  cors:
+    # 生产环境必须通过 OPSHUB_CORS_ALLOWED_ORIGINS 配置实际访问源，多个源用英文逗号分隔。
+    allowed-origins: ${OPSHUB_CORS_ALLOWED_ORIGINS:http://localhost}
 
 # 开发环境配置
 server:

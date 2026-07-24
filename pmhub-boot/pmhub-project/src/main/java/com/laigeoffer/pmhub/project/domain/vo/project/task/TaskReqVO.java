@@ -2,6 +2,7 @@ package com.laigeoffer.pmhub.project.domain.vo.project.task;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.laigeoffer.pmhub.project.domain.vo.project.log.ForUpdate;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -10,6 +11,7 @@ import java.util.Date;
  * @author canghe
  * @date 2022-12-12 11:10
  */
+@Data
 public class TaskReqVO {
     /**
      * 任务id
@@ -47,6 +49,22 @@ public class TaskReqVO {
     @ForUpdate(fieldName = "任务状态")
     private Integer status;
     private Integer type;
+    private String opsStatus;
+    private String workOrderNo;
+    @ForUpdate(fieldName = "工单类型")
+    private String workOrderType;
+    @ForUpdate(fieldName = "风险等级")
+    private String riskLevel;
+    @ForUpdate(fieldName = "影响范围")
+    private String impactScope;
+    @ForUpdate(fieldName = "验证方案")
+    private String verificationPlan;
+    @ForUpdate(fieldName = "回滚方案")
+    private String rollbackPlan;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date plannedStartTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date plannedEndTime;
     @ForUpdate(fieldName = "任务优先级")
     private Integer taskPriority;
     /**
@@ -199,6 +217,14 @@ public class TaskReqVO {
 
     public void setType(Integer type) {
         this.type = type;
+    }
+
+    public String getOpsStatus() {
+        return opsStatus;
+    }
+
+    public void setOpsStatus(String opsStatus) {
+        this.opsStatus = opsStatus;
     }
 
     public Integer getTaskPriority() {

@@ -8,8 +8,8 @@
     <artifactId>pmhub</artifactId>
     <version>0.0.1</version>
 
-    <name>pmhub</name>
-    <description>🔥热门推荐🔥大学春招、秋招、应届项目，SpringCloud + SpringCloud Alibaba + RocketMQ等技术架构，完成项目管理+BPM流程管理+AI智能项目，帮助学生主打就业的项目。</description>
+    <name>OpsHub Cloud Architecture</name>
+    <description>OpsHub 保留的微服务架构源码，不作为第一版生产部署主线。</description>
 
     <modules>
         <module>pmhub-gateway</module>

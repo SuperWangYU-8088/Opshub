@@ -1,320 +1,293 @@
 # OpsHub
 
-OpsHub 是面向中小团队的运维协作与变更管理平台，用于统一管理应用、运维工单、变更审批、执行记录、附件文档、角色权限和操作审计。
+OpsHub 是面向中小团队的运维协作与变更管理平台。当前版本专注于应用、运维工单、变更审批、执行验证、附件和审计记录，生产主线使用 `pmhub-boot` 单体版。
 
-第一版基于原 PmHub 单体版改造，保留成熟的项目、任务、Flowable、权限、日志和附件能力，把产品主线收敛为一条真实可用的运维闭环：
+## 当前业务闭环
 
 ```text
 创建应用
-  → 创建运维工单
-  → 填写执行步骤和回滚方案
-  → 发起变更审批
-  → 应用负责人审批
-  → 运维负责人审批
-  → 执行与验证
-  → 流程结束并保留审计记录
+  -> 创建运维工单并填写风险、影响、验证和回滚方案
+  -> 发起变更审批
+  -> 应用负责人和运维负责人审批
+  -> 运维人员执行
+  -> 业务负责人验证
+  -> 工单关闭或进入回滚
+  -> 保留流程、附件和操作记录
 ```
 
-## 当前完成状态
+当前版本不把没有真实数据来源的能力包装成产品功能。保留的微服务代码和架构资料没有删除，但不属于第一版生产部署路径。
 
-- 应用管理：我的应用、应用回收站、应用成员和附件。
-- 运维工单：我的工单、待我处理、我发起的、已完成。
-- 工单类型：发布、变更、巡检、故障。
-- 变更审批：生产发布、数据库变更、服务器权限申请。
-- 角色：系统管理员、运维负责人、应用负责人、普通成员。
-- 运维工作台：我的应用、待处理工单、待办审批、今日计划变更、最近完成工单、最近操作记录。
-- 账号安全：登录后可修改当前账号密码。
-- 审计与状态：登录审计、操作审计、在线用户、定时任务、服务状态、缓存状态。
-- 部署：单体生产部署和四服务 Docker Compose。
-- 数据保护：MySQL、Redis、上传目录备份与恢复已实测。
+## 已实现能力
 
-![OpsHub 管理员工作台](docs/phase-4/assets/02-admin-dashboard.png)
+| 领域 | 当前实现 |
+|---|---|
+| 应用管理 | 应用、运行环境、成员、负责人和文档附件 |
+| 运维工单 | 发布、变更、巡检、故障四类工单和执行步骤 |
+| 结构化字段 | 工单编号、类型、风险、影响范围、验证方案、回滚方案和计划窗口 |
+| 变更审批 | Flowable 流程、审批、拒绝、撤回、业务键关联和审批记录 |
+| 生命周期 | 草稿、审批中、待执行、执行中、待验证、待回滚、已回滚、已关闭 |
+| 权限 | 菜单权限以及应用、工单、附件对象级鉴权 |
+| 附件 | 授权上传、下载、批量流式 ZIP 下载和操作记录 |
+| 账号 | 登录、角色授权、当前账号修改密码 |
+| 审计 | 应用动态、工单处理记录、登录日志和操作日志 |
+| 交付 | Docker Compose、HTTP/HTTPS、备份恢复、升级回滚和自动化验收 |
 
-## 第一版边界
+## 状态机
 
-OpsHub 第一版是“运维流程协作平台”，不是监控或远程执行平台。
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: 创建需审批工单
+    DRAFT --> APPROVING: 发起审批
+    APPROVING --> READY_TO_EXECUTE: 审批通过
+    APPROVING --> DRAFT: 拒绝或撤回
+    READY_TO_EXECUTE --> EXECUTING: 开始执行
+    EXECUTING --> PENDING_VERIFY: 提交验证
+    PENDING_VERIFY --> CLOSED: 负责人验证通过
+    EXECUTING --> ROLLBACK_REQUIRED: 要求回滚
+    PENDING_VERIFY --> ROLLBACK_REQUIRED: 验证失败
+    ROLLBACK_REQUIRED --> ROLLED_BACK: 完成回滚
+    ROLLED_BACK --> CLOSED: 确认关闭
+```
 
-当前不加入：
+审批通过只允许工单进入“待执行”，不会直接把工单标记为完成。流程实例使用工单 ID 作为 Flowable `businessKey`，业务表继续保存流程实例关联。
 
-- CMDB 和资产自动采集。
-- Prometheus 指标大盘和告警中心。
-- SSH、Ansible、Jenkins 自动执行。
-- Kubernetes 集群管理。
-- AI、知识库和聊天助手。
-- SLA、值班排班和成本管理。
+## 权限边界
 
-原有微服务、架构代码和必要设计资料均保留，但第一版生产使用 `pmhub-boot` 单体版。
+系统在菜单权限之外增加了对象级校验：
 
-## 系统架构
+- 应用成员只能读取自己参与的应用。
+- 工单创建人、执行成员、应用负责人和运维负责人按职责访问工单。
+- 附件权限继承所属应用或工单，不允许只凭文件 ID 下载。
+- 应用负责人或运维负责人负责最终验证关闭，创建人不能自行验收。
+- 运维负责人和系统管理员可以处理全局运维对象。
+- 所有匿名 Java 业务入口已经清除，文件下载需要登录和权限。
 
-### 单体生产架构
+OpsHub 面向可信内部团队，不是多租户 SaaS。部署到公网前仍需配合防火墙、可信证书、强密码和外部备份。
+
+## 部署架构
 
 ```mermaid
 flowchart LR
-    U[浏览器] -->|HTTP/HTTPS| N[Nginx]
-    N -->|静态文件| V[Vue 2 前端]
-    N -->|/prod-api| B[OpsHub 单体后端]
-    B --> M[(MySQL)]
-    B --> R[(Redis)]
-    B --> F[(上传目录)]
-    B --> L[(日志目录)]
+    USER[浏览器] -->|HTTP 18081 / HTTPS 18443| WEB[Nginx]
+    WEB -->|/prod-api| API[OpsHub 单体后端]
+    API --> DB[(MySQL 8)]
+    API --> CACHE[(Redis 6)]
+    API --> FILES[(附件卷)]
+    API --> LOGS[(日志卷)]
 ```
 
-生产服务器示例：
-
-- 入口：`http://192.168.5.15:18080`
-- 后端：仅监听 `127.0.0.1:5010`
-- Nginx：统一提供前端和 `/prod-api/` 反向代理
-- Druid、Swagger 和 API 文档：由 Nginx 返回 404
-
-### Docker Compose 架构
-
-```mermaid
-flowchart TD
-    WEB[web / nginx:1.25-alpine]
-    API[backend / eclipse-temurin:8-jre-jammy]
-    DB[(mysql:8.0.32)]
-    CACHE[(redis:6.2-alpine)]
-    UPLOAD[(upload_data)]
-    LOGS[(backend_logs)]
-
-    WEB --> API
-    API --> DB
-    API --> CACHE
-    API --> UPLOAD
-    API --> LOGS
-```
-
-## 审批流程
-
-### 生产发布
-
-```mermaid
-flowchart LR
-    A[申请人] --> B[应用负责人]
-    B --> C[运维负责人]
-    C --> D[发布执行与验证]
-    D --> E[完成]
-```
-
-### 数据库变更
-
-```mermaid
-flowchart LR
-    A[申请人] --> B[应用负责人]
-    B --> C[数据库负责人]
-    C --> D[运维负责人]
-    D --> E[执行与验证]
-    E --> F[完成]
-```
-
-### 服务器权限申请
-
-```mermaid
-flowchart LR
-    A[申请人] --> B[部门负责人]
-    B --> C[运维负责人]
-    C --> D[权限开通]
-    D --> E[到期回收]
-    E --> F[完成]
-```
-
-三份 BPMN 文件位于 `deploy/workflows/`。
-
-## 目录结构
-
-```text
-opshub/
-├── pmhub-boot/                    # 第一版主线：单体后端和 Vue 前端
-│   ├── pmhub-admin/               # 应用启动与配置
-│   ├── pmhub-common/              # 通用组件
-│   ├── pmhub-framework/           # 安全、配置和基础框架
-│   ├── pmhub-project/             # 应用和运维工单业务
-│   ├── pmhub-workflow/            # Flowable 变更审批
-│   ├── pmhub-ui/                  # Vue 2 前端
-│   └── sql/                       # 基础 SQL 和 OpsHub 升级 SQL
-├── deploy/                        # 第一版容器化交付
-│   ├── compose.yaml
-│   ├── backend/
-│   ├── web/
-│   ├── nginx/
-│   ├── scripts/
-│   └── workflows/
-├── docs/
-│   ├── phase-1/                   # Node 16、前端构建和菜单收敛
-│   ├── deployment/                # 一、二、三阶段服务器部署归档
-│   ├── phase-3/                   # 页面截图归档
-│   └── phase-4/                   # 第一版闭环与容器化最终归档
-├── packages/                      # 已归档的本地安装包
-├── pmhub-api/                     # 保留的微服务 API 模块
-├── pmhub-auth/                    # 保留的微服务认证模块
-├── pmhub-gateway/                 # 保留的网关模块
-├── pmhub-modules/                 # 保留的微服务业务模块
-└── pmhub-monitor/                 # 保留的监控模块源码
-```
+MySQL 和 Redis 只绑定宿主机回环地址，后端端口不暴露到宿主机，统一由 Nginx 提供入口。
 
 ## 技术栈
 
 | 层 | 技术 |
 |---|---|
-| 前端 | Vue 2.6、Vue Router、Vuex、Element UI、Axios |
-| 后端 | Java、Spring Boot、Spring Security、MyBatis-Plus |
+| 前端 | Vue 2.6、Vue Router、Vuex、Element UI |
+| 后端 | Java 8、Spring Boot、Spring Security、MyBatis-Plus |
 | 审批 | Flowable |
-| 数据库 | MySQL 8.0.32 |
-| 缓存 | Redis 6.2 |
-| 入口 | Nginx |
-| 构建 | Node.js 16、npm 8、Maven 3.6.3 |
-| 部署 | systemd 或 Docker Compose |
+| 数据 | MySQL 8.0.32、Redis 6.2 |
+| 入口 | Nginx、TLS 1.2/1.3 |
+| 构建 | Node.js 16.20.2、npm 8.19.4、Maven 3.6.3 |
+| 部署 | Docker Compose |
+
+内部 Java 包名和 Maven 坐标暂时保留，避免第一阶段进行大范围后端重命名。
+
+## 仓库结构
+
+```text
+opshub/
+├── pmhub-boot/                 # 第一版生产主线
+│   ├── pmhub-admin/            # 启动、控制器、配置和自动化测试
+│   ├── pmhub-common/           # 通用模型和工单状态枚举
+│   ├── pmhub-framework/        # 安全、CORS 和基础框架
+│   ├── pmhub-project/          # 应用、工单、附件和对象鉴权
+│   ├── pmhub-workflow/         # Flowable 审批与实例绑定
+│   ├── pmhub-ui/               # Vue 单体前端
+│   └── sql/                    # 基础库及阶段升级 SQL
+├── deploy/                     # Compose、Nginx、TLS 和运维脚本
+├── docs/                       # 阶段文档、命令记录、排错和截图
+├── packages/                   # 当前阶段离线安装包
+├── pmhub-api/                  # 保留的微服务代码
+├── pmhub-auth/
+├── pmhub-gateway/
+├── pmhub-modules/
+└── pmhub-monitor/
+```
 
 ## 本地构建
 
-### 环境要求
+### 前端
 
-- Node.js `16.20.2`
-- npm `8.19.4`
-- Maven `3.6.3`
-- JDK `17` 可用于本地构建
-- MySQL `8.0.x`
-- Redis `6.x`
+必须使用 Node.js 16，不能直接使用机器上的 Node.js 24。
 
-本项目的前端基线不是 Node.js 24。仓库已经归档 Node.js 16 Windows ZIP：
+```powershell
+$nodeHome = 'D:\software\01environment\node16\node-v16.20.2-win-x64'
+$env:Path = "$nodeHome;$env:Path"
+Set-Location E:\files\project\opshub\pmhub-boot\pmhub-ui
+
+& "$nodeHome\npm.cmd" ci
+& "$nodeHome\npm.cmd" run build:prod
+& "$nodeHome\npm.cmd" audit --omit=dev
+```
+
+仓库中的 Node.js 16 离线包：
 
 ```text
 packages/frontend/node-v16.20.2-win-x64.zip
 ```
 
-### 构建前端
+### 后端和单元测试
 
 ```powershell
-$nodeHome = 'D:\software\01environment\node16\node-v16.20.2-win-x64'
-Set-Location E:\files\project\opshub\pmhub-boot\pmhub-ui
-
-& "$nodeHome\npm.cmd" ci
-& "$nodeHome\npm.cmd" run build:prod
-```
-
-### 构建后端
-
-```powershell
+$maven = 'D:\software\01environment\maven\apache-maven-3.6.3\bin\mvn.cmd'
 Set-Location E:\files\project\opshub\pmhub-boot
 
-& 'D:\software\01environment\maven\apache-maven-3.6.3\bin\mvn.cmd' `
-  -DskipTests `
-  clean package
+& $maven -pl pmhub-admin -am `
+  '-Dtest=ApplicationAccessServiceTest,OpsWorkOrderStateMachineTest' `
+  '-Dsurefire.failIfNoSpecifiedTests=false' test
+
+& $maven -DskipTests clean package
 ```
 
-### 生成 Compose 产物
+### 生成部署产物
 
 ```powershell
 Set-Location E:\files\project\opshub
 .\deploy\scripts\build.ps1
 ```
 
-构建产物位于 `deploy/artifacts/`，该目录内容被 Git 忽略。
+生成的 JAR 和 Web 文件位于 `deploy/artifacts/`，不提交到 Git。
 
-## Docker Compose 快速启动
+## Compose 启动
 
 ```bash
-cd deploy
+cd /opt/opshub/deploy
 cp .env.example .env
 chmod 600 .env
 ```
 
-修改 `.env` 中所有 `CHANGE_ME`：
+至少修改以下变量：
 
-- MySQL 业务密码。
-- MySQL root 密码。
-- Redis 密码。
-- 至少 64 字符的 Token 密钥。
+- `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD`
+- `REDIS_PASSWORD`
+- `OPSHUB_TOKEN_SECRET`
+- `OPSHUB_CORS_ALLOWED_ORIGINS`
+- `OPSHUB_TLS_HOSTNAME`
 
-然后执行：
+启动并检查：
 
 ```bash
 docker compose --env-file .env config --quiet
 ./scripts/start.sh
-./scripts/health-check.sh http://127.0.0.1:18081
+./scripts/health-check.sh
 ```
 
-停止但保留数据：
+默认入口：
 
-```bash
-./scripts/stop.sh
-```
+- HTTP：`http://服务器地址:18081`
+- HTTPS：`https://服务器地址:18443`
 
-完整说明见 [deploy/README.md](deploy/README.md)。
+首次启动会生成自签名证书。正式环境应把 `deploy/tls/opshub.crt` 和 `deploy/tls/opshub.key` 替换为受信任证书，私钥权限设为 `600`，证书和私钥不会进入仓库。
 
 ## 数据库升级
 
-基础库：
+全新安装按顺序自动加载：
 
 ```text
 pmhub-boot/sql/pmhub_20240305.sql
-```
-
-OpsHub 菜单、字典、角色和流程兼容升级：
-
-```text
 pmhub-boot/sql/opshub_phase2.sql
+pmhub-boot/sql/opshub_phase5.sql
 ```
 
-执行前必须整库备份。执行后退出并重新登录，以重新加载菜单路由和权限。
+已有环境必须先备份，再执行第五阶段升级：
+
+```bash
+cd /opt/opshub/deploy
+./scripts/backup.sh
+./scripts/apply-phase5.sh
+```
+
+`opshub_phase5.sql` 可重复执行，会迁移原工单状态、补齐工单编号和结构化字段。回滚脚本为 `pmhub-boot/sql/opshub_phase5_rollback.sql`。
 
 ## 备份与恢复
 
 ```bash
-cd deploy
+cd /opt/opshub/deploy
 ./scripts/backup.sh
+
 RESTORE_CONFIRM=YES ./scripts/restore.sh \
-  --database backups/opshub-database-20260724-084900.sql.gz \
-  --uploads backups/opshub-uploads-20260724-084900.tar.gz \
-  --redis backups/opshub-redis-20260724-084900.tar.gz
+  --database backups/opshub-database-YYYYMMDD-HHMMSS.sql.gz \
+  --uploads backups/opshub-uploads-YYYYMMDD-HHMMSS.tar.gz \
+  --redis backups/opshub-redis-YYYYMMDD-HHMMSS.tar.gz
 ```
 
-备份范围：MySQL、Redis、上传目录和 SHA-256 清单。本项目已经真实验证恢复，不只是生成备份文件。
+备份包含 MySQL、Redis、附件和相对路径 SHA-256 清单。恢复前会自动再做一次当前数据备份，并先导入临时数据库验证；恢复失败时后端保持停止，避免在不完整数据上继续写入。
 
-## 账号安全
+可通过 `OPSHUB_BACKUP_SYNC_TARGET` 把备份同步到另一台主机。生产备份必须至少保留一份异机副本。
 
-- 仓库不提供默认明文密码。
-- 首次部署必须创建强密码。
-- 登录后从右上角“修改密码”或个人中心修改本人密码。
-- `.env`、账号清单、Token 和真实密钥不得提交。
-- 生产环境关闭 Swagger，并由 Nginx 拦截 Druid 和 API 文档路径。
+## 自动化验收
 
-## 验收结果
+源码安全回归：
 
-2026-07-24 已完成：
+```bash
+./deploy/tests/source-regression.sh
+```
 
-- 四类账号登录和菜单范围验收。
-- 三套审批流程部署和发起页面验收。
-- 两次真实生产发布审批闭环。
-- 修改当前账号密码表单验收。
-- 18080 生产入口健康检查。
-- 18081 隔离 Compose 四服务健康检查。
-- MySQL、Redis 和附件备份恢复。
+部署验收：
 
-![角色、字典和审批闭环](docs/phase-4/assets/09-database-workflow.png)
+```bash
+export OPSHUB_BASE_URL=http://127.0.0.1:18081
+export OPSHUB_HTTPS_URL=https://127.0.0.1:18443
+export OPSHUB_ACCEPTANCE_USERNAME=admin
+read -s -p '验收账号密码: ' OPSHUB_ACCEPTANCE_PASSWORD
+export OPSHUB_ACCEPTANCE_PASSWORD
+
+./deploy/tests/run-all.sh
+unset OPSHUB_ACCEPTANCE_PASSWORD
+```
+
+验收脚本检查登录、用户信息、菜单路由、匿名下载封禁、缓存清理封禁、Swagger/Druid 隐藏、HTTPS 和安全响应头。
+
+## 安全基线
+
+- 仓库不保存任何账号明文密码、真实 Token 或 TLS 私钥。
+- 登录密码只保存在服务器 `/root/opshub-credentials.txt`，权限必须为 `600`。
+- CORS 只允许 `.env` 中明确列出的来源。
+- Nginx 设置 HSTS、CSP、`nosniff`、同源框架和 Referrer Policy。
+- Swagger、Druid 和 API 文档入口由生产 Nginx 返回 `404`。
+- MySQL、Redis、附件和日志均使用持久卷。
+- `docker compose down -v` 会删除数据卷，生产环境禁止执行。
+
+## 依赖安全
+
+本阶段已升级并锁定：
+
+- `axios 1.18.1`
+- `js-cookie 3.0.8`
+- `jspdf 4.2.1`
+
+生产依赖审计已清除高危和严重项。Vue 2、ECharts 4 和 Quill 1 仍有中低风险公告，涉及框架级升级，后续应独立立项并做完整页面回归，不能使用强制审计修复直接覆盖锁文件。
 
 ## 文档
 
-- [第四阶段总归档](docs/phase-4/README.md)
-- [改造差距审计](docs/phase-4/01-改造差距审计.md)
-- [菜单、字典和角色升级](docs/phase-4/02-菜单字典角色升级.md)
-- [三套流程配置与办理](docs/phase-4/03-三套流程配置与办理.md)
-- [Docker Compose 搭建](docs/phase-4/04-DockerCompose搭建.md)
-- [安装包与依赖](docs/phase-4/05-安装包与依赖清单.md)
-- [完整命令执行记录](docs/phase-4/06-完整命令执行记录.md)
-- [备份恢复](docs/phase-4/07-备份恢复手册.md)
-- [升级回滚](docs/phase-4/08-升级与回滚手册.md)
-- [常见错误排查](docs/phase-4/09-常见错误排查.md)
-- [知识点说明](docs/phase-4/10-相关知识点说明.md)
-- [最终验收清单](docs/phase-4/11-最终验收清单.md)
+- [第五阶段总归档](docs/phase-5/README.md)
+- [安全与对象级鉴权](docs/phase-5/01-安全入口与对象级鉴权.md)
+- [工单状态机与审批绑定](docs/phase-5/02-工单状态机与审批实例.md)
+- [备份恢复与升级回滚](docs/phase-5/03-备份恢复与升级回滚.md)
+- [依赖升级与 HTTPS](docs/phase-5/04-依赖升级与HTTPS.md)
+- [自动化验收与部署记录](docs/phase-5/05-自动化验收与部署记录.md)
+- [结构化字段与数据库升级](docs/phase-5/06-结构化工单字段.md)
+- [常见错误排查](docs/phase-5/07-常见错误排查.md)
+- [安装包、依赖与知识点](docs/phase-5/08-安装包依赖与知识点.md)
+- [完整命令记录](docs/phase-5/09-完整命令执行记录.md)
 
-## 已知限制
+历史阶段文档继续保留在 `docs/phase-1`、`docs/deployment`、`docs/phase-3` 和 `docs/phase-4`，用于追溯改造过程和原有截图。
 
-当前后端数据权限仍以原项目成员关系和菜单权限为主，对“当前用户是否属于目标应用”的所有接口校验并不完整。因此第一版适合可信内部团队，不应作为开放式多租户平台。
+## 仓库
 
-后续如果继续改 Java，第一优先级是补齐应用、工单、附件和审批详情的对象级鉴权，而不是先增加 CMDB、告警或 Kubernetes。
+- GitHub：<https://github.com/SuperWangYU-8088/Opshub>
+- Gitee：<https://gitee.com/wang-yudddd/opshub>
 
-## 开源协议与来源说明
+## 许可证
 
-本仓库在原开源项目基础上进行 OpsHub 定向改造，保留原项目代码结构、必要架构资料和 [LICENSE](LICENSE)。再发布和使用时请继续遵守仓库中的开源许可证及第三方依赖许可证。
+本仓库保留原有源码结构、架构资料和 [LICENSE](LICENSE)。使用、修改和再发布时应继续遵守仓库许可证及第三方依赖许可证。

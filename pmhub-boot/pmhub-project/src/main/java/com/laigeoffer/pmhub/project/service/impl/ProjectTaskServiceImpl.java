@@ -12,6 +12,7 @@ import com.laigeoffer.pmhub.common.enums.LogTypeEnum;
 import com.laigeoffer.pmhub.common.enums.ProjectStatusEnum;
 import com.laigeoffer.pmhub.common.enums.ProjectTaskPriorityEnum;
 import com.laigeoffer.pmhub.common.enums.ProjectTaskStatusEnum;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.DateUtils;
 import com.laigeoffer.pmhub.common.utils.OAUtils;
@@ -150,21 +151,21 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
             case 1:
                 pageInfo = new PageInfo<>(projectTaskMapper.queryMyExecutedTaskList(taskReqVO.getProjectId(), SecurityUtils.getUserId()));
                 if (CollectionUtils.isNotEmpty(pageInfo.getList())) {
-                    pageInfo.getList().forEach(a -> a.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getStatus())));
+                    pageInfo.getList().forEach(this::fillStatusNames);
                 }
                 return pageInfo;
             // 我参与的
             case 2:
                 pageInfo = new PageInfo<>(projectTaskMapper.queryMyPartookTaskList(taskReqVO.getProjectId(), SecurityUtils.getUserId()));
                 if (CollectionUtils.isNotEmpty(pageInfo.getList())) {
-                    pageInfo.getList().forEach(a -> a.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getStatus())));
+                    pageInfo.getList().forEach(this::fillStatusNames);
                 }
                 return pageInfo;
             // 我创建的
             case 3:
                 pageInfo = new PageInfo<>(projectTaskMapper.queryMyCreatedTaskList(taskReqVO.getProjectId(), SecurityUtils.getUsername()));
                 if (CollectionUtils.isNotEmpty(pageInfo.getList())) {
-                    pageInfo.getList().forEach(a -> a.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getStatus())));
+                    pageInfo.getList().forEach(this::fillStatusNames);
                 }
                 return pageInfo;
         }
@@ -212,8 +213,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
     @Override
     public TaskResVO detail(TaskReqVO taskReqVO) {
         TaskResVO detail = projectTaskMapper.detail(taskReqVO.getTaskId());
-        detail.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(detail.getStatus()));
-        detail.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(detail.getExecuteStatus()));
+        fillStatusNames(detail);
         if (detail.getUserId() != null) {
             List<SysUser> sysUsers = projectMemberMapper.selectUserById(Collections.singletonList(detail.getUserId()));
             detail.setExecutor(sysUsers.get(0).getNickName());
@@ -242,8 +242,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
                 workFlowable.setDefinitionId(a.getDefinitionId());
                 a.setWorkFlowable(workFlowable);
                 a.setTaskPriorityName(ProjectTaskPriorityEnum.getStatusNameByStatus(a.getTaskPriority()));
-                a.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getStatus()));
-                a.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getExecuteStatus()));
+                fillStatusNames(a);
                 if (a.getEndTime() != null && a.getBeginTime() != null) {
                     a.setPeriod(DateUtils.differentDaysByMillisecond(a.getEndTime(), a.getBeginTime()));
                 }
@@ -263,6 +262,24 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
             projectTask.setTaskPid(taskReqVO.getTaskId());
         }
         BeanUtils.copyProperties(taskReqVO, projectTask);
+        projectTask.setWorkOrderNo("OPS-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        if (StringUtils.isBlank(projectTask.getWorkOrderType())) {
+            projectTask.setWorkOrderType("change");
+        }
+        if (StringUtils.isBlank(projectTask.getRiskLevel())) {
+            projectTask.setRiskLevel("medium");
+        }
+        if (projectTask.getPlannedStartTime() != null && projectTask.getPlannedEndTime() != null
+                && projectTask.getPlannedEndTime().before(projectTask.getPlannedStartTime())) {
+            throw new ServiceException("计划结束时间不能早于计划开始时间");
+        }
+        projectTask.setOpsStatus("0".equals(taskReqVO.getApproved())
+                ? OpsWorkOrderStatusEnum.DRAFT.getStatus()
+                : OpsWorkOrderStatusEnum.READY_TO_EXECUTE.getStatus());
+        projectTask.setStatus(ProjectTaskStatusEnum.NO_STARTED.getStatus());
+        projectTask.setExecuteStatus(ProjectTaskStatusEnum.NO_STARTED.getStatus());
+        projectTask.setTaskProcess(BigDecimal.ZERO);
         projectTask.setCreatedBy(SecurityUtils.getUsername());
         projectTask.setCreatedTime(new Date());
         projectTask.setUpdatedBy(SecurityUtils.getUsername());
@@ -306,23 +323,19 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
     @Transactional(rollbackFor = Exception.class)
     public void edit(TaskReqVO taskReqVO) {
         ProjectTask oldObj = projectTaskMapper.selectById(taskReqVO.getTaskId());
+        if (taskReqVO.getPlannedStartTime() != null && taskReqVO.getPlannedEndTime() != null
+                && taskReqVO.getPlannedEndTime().before(taskReqVO.getPlannedStartTime())) {
+            throw new ServiceException("计划结束时间不能早于计划开始时间");
+        }
         if (ProjectStatusEnum.PAUSE.getStatus().equals(projectTaskMapper.queryProjectStatus(oldObj.getProjectId()))) {
             throw new ServiceException("归属项目已暂停，无法操作任务");
         }
         if (ProjectStatusEnum.PAUSE.getStatus().equals(projectTaskMapper.queryProjectStatus(taskReqVO.getProjectId()))) {
             throw new ServiceException("该任务不能切换到已暂停的项目");
         }
-        if (!Objects.equals(oldObj.getStatus(), taskReqVO.getStatus())) {
-            // 根据 taskId 去查询 是否需要审批
-            String queryApproved = projectTaskMapper.queryApproved(taskReqVO.getTaskId());
-            String approved = "0";
-            if (approved.equals(queryApproved)) {
-                throw new ServiceException("该任务需要审批，任务状态不允许手动修改");
-            } else {
-                if (!SecurityUtils.getUsername().equals(oldObj.getCreatedBy())) {
-                    throw new ServiceException("该任务不需要审批，只有创建人才能修改任务状态");
-                }
-            }
+        if ((taskReqVO.getStatus() != null && !Objects.equals(oldObj.getStatus(), taskReqVO.getStatus()))
+                || (taskReqVO.getExecuteStatus() != null && !Objects.equals(oldObj.getExecuteStatus(), taskReqVO.getExecuteStatus()))) {
+            throw new ServiceException("工单状态必须通过审批、执行和验证操作流转");
         }
         ProjectTask projectTask = new ProjectTask();
         BeanUtils.copyProperties(taskReqVO, projectTask);
@@ -369,7 +382,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
                 }
             }
         }
-        if (!oldObj.getUserId().equals(taskReqVO.getUserId())) {
+        if (!Objects.equals(oldObj.getUserId(), taskReqVO.getUserId())) {
             // 任务指派消息提醒
             extracted(taskReqVO.getTaskName(), taskReqVO.getUserId(), SecurityUtils.getUsername(), taskReqVO.getTaskId());
         }
@@ -418,11 +431,90 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void transitionOpsStatus(OpsStatusTransitionVO transitionVO) {
+        ProjectTask task = projectTaskMapper.selectById(transitionVO.getTaskId());
+        if (task == null) {
+            throw new ServiceException("运维工单不存在");
+        }
+        OpsWorkOrderStatusEnum current = OpsWorkOrderStatusEnum.fromStatus(normalizeOpsStatus(task));
+        OpsWorkOrderStatusEnum target = OpsWorkOrderStatusEnum.fromStatus(transitionVO.getTargetStatus());
+        if (current == null || target == null || !current.canTransitionTo(target)) {
+            throw new ServiceException("不允许从“" + OpsWorkOrderStatusEnum.getLabelByStatus(task.getOpsStatus())
+                    + "”流转到“" + OpsWorkOrderStatusEnum.getLabelByStatus(transitionVO.getTargetStatus()) + "”");
+        }
+
+        LambdaUpdateChainWrapper<ProjectTask> update = lambdaUpdate().eq(ProjectTask::getId, task.getId());
+        if (StringUtils.isBlank(task.getOpsStatus())) {
+            update.isNull(ProjectTask::getOpsStatus);
+        } else {
+            update.eq(ProjectTask::getOpsStatus, task.getOpsStatus());
+        }
+        update.set(ProjectTask::getOpsStatus, target.getStatus())
+                .set(ProjectTask::getUpdatedBy, SecurityUtils.getUsername())
+                .set(ProjectTask::getUpdatedTime, new Date());
+        applyLegacyStatus(update, target);
+        if (!update.update()) {
+            throw new ServiceException("工单状态已被其他操作修改，请刷新后重试");
+        }
+
+        String remark = StringUtils.isBlank(transitionVO.getRemark())
+                ? "工单状态变更为“" + target.getLabel() + "”"
+                : "工单状态变更为“" + target.getLabel() + "”：" + transitionVO.getRemark();
+        saveLog("changeOpsStatus", task.getId(), task.getProjectId(), task.getTaskName(), remark, null);
+    }
+
+    private void fillStatusNames(TaskResVO task) {
+        task.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(task.getStatus()));
+        task.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(task.getExecuteStatus()));
+        task.setOpsStatusName(OpsWorkOrderStatusEnum.getLabelByStatus(task.getOpsStatus()));
+    }
+
+    private String normalizeOpsStatus(ProjectTask task) {
+        if (StringUtils.isNotBlank(task.getOpsStatus())) {
+            return task.getOpsStatus();
+        }
+        if (ProjectTaskStatusEnum.FINISHED.getStatus().equals(task.getStatus())) {
+            return OpsWorkOrderStatusEnum.CLOSED.getStatus();
+        }
+        if (ProjectTaskStatusEnum.DOING.getStatus().equals(task.getExecuteStatus())) {
+            return OpsWorkOrderStatusEnum.EXECUTING.getStatus();
+        }
+        return OpsWorkOrderStatusEnum.READY_TO_EXECUTE.getStatus();
+    }
+
+    private void applyLegacyStatus(LambdaUpdateChainWrapper<ProjectTask> update, OpsWorkOrderStatusEnum target) {
+        switch (target) {
+            case EXECUTING:
+                update.set(ProjectTask::getStatus, ProjectTaskStatusEnum.DOING.getStatus())
+                        .set(ProjectTask::getExecuteStatus, ProjectTaskStatusEnum.DOING.getStatus());
+                break;
+            case PENDING_VERIFY:
+                update.set(ProjectTask::getStatus, ProjectTaskStatusEnum.DOING.getStatus())
+                        .set(ProjectTask::getExecuteStatus, ProjectTaskStatusEnum.FINISHED.getStatus());
+                break;
+            case ROLLBACK_REQUIRED:
+                update.set(ProjectTask::getStatus, ProjectTaskStatusEnum.DOING.getStatus());
+                break;
+            case ROLLED_BACK:
+                update.set(ProjectTask::getStatus, ProjectTaskStatusEnum.FINISHED.getStatus())
+                        .set(ProjectTask::getExecuteStatus, ProjectTaskStatusEnum.FINISHED.getStatus());
+                break;
+            case CLOSED:
+                update.set(ProjectTask::getStatus, ProjectTaskStatusEnum.FINISHED.getStatus())
+                        .set(ProjectTask::getExecuteStatus, ProjectTaskStatusEnum.FINISHED.getStatus())
+                        .set(ProjectTask::getTaskProcess, new BigDecimal("100.00"));
+                break;
+            default:
+                break;
+        }
+    }
+
+    @Override
     public List<TaskResVO> queryChildTask(TaskReqVO taskReqVO) {
         List<TaskResVO> taskResVOList = projectTaskMapper.queryChildTask(taskReqVO.getTaskId());
         taskResVOList.forEach(detail -> {
-            detail.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(detail.getStatus()));
-            detail.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(detail.getExecuteStatus()));
+            fillStatusNames(detail);
             if (detail.getUserId() != null) {
                 detail.setExecutor(projectMemberMapper.selectUserById(Collections.singletonList(detail.getUserId())).get(0).getNickName());
             }
@@ -585,6 +677,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
                 return;
             }
             projectTask.setProjectId(projectId);
+            projectTask.setOpsStatus(OpsWorkOrderStatusEnum.READY_TO_EXECUTE.getStatus());
             LambdaQueryWrapper<ProjectStage> qw2 = new LambdaQueryWrapper<>();
             qw2.eq(ProjectStage::getProjectId, projectId).orderByAsc(ProjectStage::getStageCode);
             projectTask.setProjectStageId(projectStageMapper.selectList(qw2).get(0).getId());
@@ -658,8 +751,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
         List<TaskResVO> list = projectTaskMapper.taskList(taskReqVO);
         list.forEach(a -> {
             a.setTaskPriorityName(ProjectTaskPriorityEnum.getStatusNameByStatus(a.getTaskPriority()));
-            a.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getStatus()));
-            a.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(a.getExecuteStatus()));
+            fillStatusNames(a);
             if (a.getEndTime() != null && a.getBeginTime() != null) {
                 a.setPeriod(DateUtils.differentDaysByMillisecond(a.getEndTime(), a.getBeginTime()));
             }

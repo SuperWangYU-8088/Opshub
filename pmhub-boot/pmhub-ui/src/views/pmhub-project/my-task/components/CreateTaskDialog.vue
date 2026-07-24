@@ -21,6 +21,14 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item v-if="!isSubTask" prop="riskLevel" label="风险等级">
+          <el-select v-model="formData.riskLevel" placeholder="请选择风险等级">
+            <el-option label="低风险" value="low" />
+            <el-option label="中风险" value="medium" />
+            <el-option label="高风险" value="high" />
+            <el-option label="重大风险" value="critical" />
+          </el-select>
+        </el-form-item>
         <el-form-item prop="approvalName">
           <template slot="label">
             <span>变更审批</span>
@@ -86,21 +94,38 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row v-if="!isSubTask">
+          <el-col :span="24">
+            <el-form-item prop="impactScope" label="影响范围">
+              <el-input v-model="formData.impactScope" type="textarea" :rows="2" placeholder="说明受影响的应用、用户、数据或服务范围" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item prop="verificationPlan" label="验证方案">
+              <el-input v-model="formData.verificationPlan" type="textarea" :rows="3" placeholder="说明执行完成后的业务和技术验证步骤" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item prop="rollbackPlan" label="回滚方案">
+              <el-input v-model="formData.rollbackPlan" type="textarea" :rows="3" placeholder="说明回滚条件、步骤、负责人和预计耗时" />
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-form-item prop="taskFlow" label="处理流程">
           <el-input v-model="formData.taskFlow" placeholder="请输入处理流程名称" />
         </el-form-item>
-        <el-form-item prop="beginTime" label="预计开始时间">
+        <el-form-item prop="plannedStartTime" label="计划开始时间">
           <el-date-picker
-            v-model="formData.beginTime"
+            v-model="formData.plannedStartTime"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="选择日期时间"
           >
           </el-date-picker>
         </el-form-item>
-        <el-form-item prop="endTime" label="预计结束时间">
+        <el-form-item prop="plannedEndTime" label="计划结束时间">
           <el-date-picker
-            v-model="formData.endTime"
+            v-model="formData.plannedEndTime"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="选择日期时间"
@@ -183,14 +208,18 @@ export default {
       formData: {
         taskName: "",
         workOrderType: "change",
+        riskLevel: "medium",
+        impactScope: "",
+        verificationPlan: "",
+        rollbackPlan: "",
         projectId: "",
         taskPriority: "",
         userId: "",
         projectStageId: "",
         description: "",
         taskFlow: "",
-        beginTime: "",
-        endTime: "",
+        plannedStartTime: "",
+        plannedEndTime: "",
         closeTime: "",
         // 审批设置相关
         approvalName: "当前审批流：无需审批", // 当前选择的流程名
@@ -224,6 +253,8 @@ export default {
       dialogStageOptions: [], // 所属阶段需要的下拉框数据
       rules: {
         taskName: [{ required: true, message: "必填", trigger: "blur" }],
+        workOrderType: [{ required: true, message: "必填", trigger: "change" }],
+        riskLevel: [{ required: true, message: "必填", trigger: "change" }],
         approvalName: [{ required: true, message: "必填", trigger: "blur" }],
         projectId: [{ required: true, message: "必填", trigger: "change" }],
         taskPriority: [{ required: true, message: "必填", trigger: "change" }],
@@ -266,8 +297,8 @@ export default {
               projectStageId: this.formData.projectStageId,
               description: this.formData.description,
               taskFlow: this.formData.taskFlow,
-              beginTime: this.formData.beginTime ? this.formData.beginTime : undefined,
-              endTime: this.formData.endTime ? this.formData.endTime : undefined,
+              beginTime: this.formData.plannedStartTime ? this.formData.plannedStartTime : undefined,
+              endTime: this.formData.plannedEndTime ? this.formData.plannedEndTime : undefined,
               closeTime: this.formData.closeTime ? this.formData.closeTime : undefined,
               approved: this.formData.approved,
               definitionId: this.formData.definitionId,
@@ -279,14 +310,21 @@ export default {
           } else {
             createTaskApi({
               taskName: this.formData.taskName,
+              workOrderType: this.formData.workOrderType,
+              riskLevel: this.formData.riskLevel,
+              impactScope: this.formData.impactScope,
+              verificationPlan: this.formData.verificationPlan,
+              rollbackPlan: this.formData.rollbackPlan,
               projectId: this.formData.projectId,
               taskPriority: this.formData.taskPriority,
               userId: this.formData.userId,
               projectStageId: this.formData.projectStageId,
               description: this.formData.description,
               taskFlow: this.formData.taskFlow,
-              beginTime: this.formData.beginTime ? this.formData.beginTime : undefined,
-              endTime: this.formData.endTime ? this.formData.endTime : undefined,
+              plannedStartTime: this.formData.plannedStartTime ? this.formData.plannedStartTime : undefined,
+              plannedEndTime: this.formData.plannedEndTime ? this.formData.plannedEndTime : undefined,
+              beginTime: this.formData.plannedStartTime ? this.formData.plannedStartTime : undefined,
+              endTime: this.formData.plannedEndTime ? this.formData.plannedEndTime : undefined,
               closeTime: this.formData.closeTime ? this.formData.closeTime : undefined,
               approved: this.formData.approved,
               definitionId: this.formData.definitionId,

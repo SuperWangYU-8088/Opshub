@@ -32,7 +32,6 @@ public interface IWfDeployService {
     MaterialsApprovalSetVO queryApprovalSet(String type, String taskId);
     void updateApprovalSet(ApprovalSetDTO approvalSetDTO, String type);
     void updateApprovalSet2(ApprovalSetDTO approvalSetDTO, String type);
-    void insertApprovalSet();
     WfTaskProcess insertWfTaskProcess(String extraId, String type, String approved, String definitionId, String deploymentId);
     void insertOrUpdateApprovalSet(String extraId, String type, String approved, String definitionId, String deploymentId);
     List<WfMaterialsScrappedProcess> insertScrappedProcess(List<String> ids, MaterialsApprovalSetVO materialsApprovalSetVO);

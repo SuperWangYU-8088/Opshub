@@ -1,8 +1,8 @@
 package com.laigeoffer.pmhub.web.controller.project;
 
-import com.laigeoffer.pmhub.common.annotation.Anonymous;
 import com.laigeoffer.pmhub.common.core.domain.AjaxResult;
 import com.laigeoffer.pmhub.common.enums.ProjectStatusEnum;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.poi.ExcelUtil;
 import com.laigeoffer.pmhub.project.domain.vo.project.task.*;
@@ -15,6 +15,7 @@ import com.laigeoffer.pmhub.project.domain.ProjectTask;
 import com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO;
 import com.laigeoffer.pmhub.project.domain.vo.project.log.LogReqVO;
 import com.laigeoffer.pmhub.project.service.ProjectTaskService;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -43,6 +45,8 @@ public class ProjectTaskController {
     private IWfProcessService processService;
     @Autowired
     private IWfDeployService wfDeployService;
+    @Autowired
+    private ApplicationAccessService applicationAccessService;
 
     /**
      * 首页-我的任务
@@ -63,6 +67,7 @@ public class ProjectTaskController {
     @PostMapping("/task/situation")
     @PreAuthorize("@ss.hasPermi('project:task:situation')")
     public AjaxResult queryTaskStatusStats(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectTaskService.queryTaskStatusStats(projectVO));
     }
     /**
@@ -73,6 +78,7 @@ public class ProjectTaskController {
     @DeleteMapping("/task/delete")
     @PreAuthorize("@ss.hasPermi('project:task:delete')")
     public AjaxResult deleteTask(@RequestBody TaskIdsVO taskIdsVO) {
+        applicationAccessService.requireTaskDelete(taskIdsVO.getTaskIdList());
         List<ProjectTask> projectTasks = projectTaskService.listByIds(taskIdsVO.getTaskIdList());
         List<String> projectIds = projectTasks.stream().map(ProjectTask::getProjectId).distinct().collect(Collectors.toList());
         List<Project> projects = projectTaskService.queryProjectsStatus(projectIds);
@@ -112,6 +118,7 @@ public class ProjectTaskController {
     @PostMapping("/task/detail")
     @PreAuthorize("@ss.hasPermi('project:task:detail')")
     public AjaxResult detail(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireTaskRead(taskReqVO.getTaskId());
         return AjaxResult.success(projectTaskService.detail(taskReqVO));
     }
 
@@ -123,6 +130,7 @@ public class ProjectTaskController {
     @PostMapping("/task/queryExecutorList")
     @PreAuthorize("@ss.hasPermi('project:task:queryExecutorList')")
     public AjaxResult queryExecutorList(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireProjectRead(taskReqVO.getProjectId());
         return AjaxResult.success(projectTaskService.queryExecutorList(taskReqVO));
     }
 
@@ -134,6 +142,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:add')")
     @PostMapping("/task/add")
     public AjaxResult add(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireTaskCreate(taskReqVO.getProjectId());
         String taskId = projectTaskService.add(taskReqVO);
         wfDeployService.insertOrUpdateApprovalSet(taskId, ProjectStatusEnum.TASK.getStatusName(), taskReqVO.getApproved()
                 , taskReqVO.getDefinitionId(), taskReqVO.getDeploymentId());
@@ -147,6 +156,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:addChildTask')")
     @PostMapping("/task/addChildTask")
     public AjaxResult addChildTask(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireTaskChildCreate(taskReqVO.getTaskId(), taskReqVO.getProjectId());
         String taskId = projectTaskService.add(taskReqVO);
         wfDeployService.insertOrUpdateApprovalSet(taskId, ProjectStatusEnum.TASK.getStatusName(), taskReqVO.getApproved()
                 , taskReqVO.getDefinitionId(), taskReqVO.getDeploymentId());
@@ -161,7 +171,21 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:edit')")
     @PostMapping("/task/edit")
     public AjaxResult edit(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireTaskManage(taskReqVO.getTaskId());
+        applicationAccessService.requireTaskCreate(taskReqVO.getProjectId());
         projectTaskService.edit(taskReqVO);
+        return AjaxResult.success();
+    }
+
+    @PreAuthorize("@ss.hasPermi('project:task:edit')")
+    @PostMapping("/task/transition")
+    public AjaxResult transition(@RequestBody OpsStatusTransitionVO transitionVO) {
+        if (OpsWorkOrderStatusEnum.CLOSED.getStatus().equals(transitionVO.getTargetStatus())) {
+            applicationAccessService.requireTaskVerify(transitionVO.getTaskId());
+        } else {
+            applicationAccessService.requireTaskManage(transitionVO.getTaskId());
+        }
+        projectTaskService.transitionOpsStatus(transitionVO);
         return AjaxResult.success();
     }
 
@@ -183,6 +207,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:queryChildTask')")
     @PostMapping("/task/queryChildTask")
     public AjaxResult queryChildTask(@RequestBody TaskReqVO taskReqVO) {
+        applicationAccessService.requireTaskRead(taskReqVO.getTaskId());
         return AjaxResult.success(projectTaskService.queryChildTask(taskReqVO));
     }
 
@@ -192,6 +217,7 @@ public class ProjectTaskController {
      */
     @PostMapping("/task/file/downloadTemplate")
     public void downloadTemplate(@RequestParam("taskId") String taskId, HttpServletResponse response) throws IOException {
+        applicationAccessService.requireTaskRead(taskId);
         projectTaskService.downloadTemplate(taskId, response);
     }
     /**
@@ -210,6 +236,7 @@ public class ProjectTaskController {
      */
     @PostMapping("/task/burnDownChart")
     public AjaxResult burnDownChart(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectTaskService.burnDownChart(projectVO));
     }
     /**
@@ -220,6 +247,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:addComment')")
     @PostMapping("/task/addComment")
     public AjaxResult addComment(@RequestBody TaskCommentVO taskCommentVO) {
+        applicationAccessService.requireTaskRead(taskCommentVO.getTaskId());
         projectTaskService.addComment(taskCommentVO);
         return AjaxResult.success();
     }
@@ -230,6 +258,7 @@ public class ProjectTaskController {
      */
     @PostMapping("/task/queryUserList")
     public AjaxResult queryUserList(@RequestBody ProjectTaskReqVO projectTaskReqVO) {
+        applicationAccessService.requireTaskRead(projectTaskReqVO.getTaskId());
         return AjaxResult.success(projectTaskService.queryUserList(projectTaskReqVO));
     }
 
@@ -241,6 +270,7 @@ public class ProjectTaskController {
     @PostMapping("/task/log/list")
     @PreAuthorize("@ss.hasPermi('project:task:logList')")
     public AjaxResult queryTaskLogList(@RequestBody LogReqVO logReqVO) {
+        applicationAccessService.requireTaskRead(logReqVO.getTaskId());
         return AjaxResult.success(projectTaskService.queryTaskLogList(logReqVO));
     }
 
@@ -262,6 +292,10 @@ public class ProjectTaskController {
      */
     @PostMapping("/task/export")
     public void export(@RequestParam("taskIds") String taskIds, HttpServletResponse response) {
+        List<String> requestedTaskIds = Arrays.stream(taskIds.split(","))
+                .filter(StringUtils::isNotBlank)
+                .collect(Collectors.toList());
+        applicationAccessService.requireTaskRead(requestedTaskIds);
         List<TaskExportVO> list = projectTaskService.export(taskIds);
         ExcelUtil<TaskExportVO> util = new ExcelUtil<>(TaskExportVO.class);
         util.exportExcel(response, list, "任务数据");
@@ -275,6 +309,7 @@ public class ProjectTaskController {
     @PostMapping("/task/import")
     @PreAuthorize("@ss.hasPermi('project:task:import')")
     public AjaxResult importData(@RequestParam("file") MultipartFile file) throws Exception {
+        applicationAccessService.requireOperationsManage();
         ExcelUtil<TaskExcelVO> util = new ExcelUtil<>(TaskExcelVO.class);
         List<TaskExcelVO> list = util.importExcel(file.getInputStream());
         projectTaskService.importTask(list);
@@ -289,6 +324,7 @@ public class ProjectTaskController {
     @PostMapping("/task/updateApprovalSet")
     @PreAuthorize("@ss.hasPermi('project:task:updateApprovalSet')")
     public AjaxResult updateApprovalSet(@RequestBody ApprovalSetDTO approvalSetDTO) {
+        applicationAccessService.requireTaskApproval(approvalSetDTO.getTaskId());
         wfDeployService.updateApprovalSet2(approvalSetDTO, ProjectStatusEnum.TASK.getStatusName());
         return AjaxResult.success();
     }
@@ -303,20 +339,11 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:approve')")
     @PostMapping("/startTaskApprove/{taskId}/{processDefId}")
     public AjaxResult startProjectApproveDefId(@PathVariable(value = "taskId") String taskId, @PathVariable(value = "processDefId") String processDefId, @RequestParam("url") String url, @RequestBody Map<String, Object> variables) {
+        applicationAccessService.requireTaskApproval(taskId);
+        applicationAccessService.enrichTaskApprovalVariables(taskId, variables);
         processService.startTaskProcessByDefId(taskId, processDefId, url, variables);
         return AjaxResult.success("流程启动成功");
 
-    }
-
-    /**
-     * 优化审批设置
-     * @return
-     */
-    @PostMapping("/task/insertApprovalSet")
-    @Anonymous
-    public AjaxResult updateApprovalSet() {
-        wfDeployService.insertApprovalSet();
-        return AjaxResult.success();
     }
 
 }

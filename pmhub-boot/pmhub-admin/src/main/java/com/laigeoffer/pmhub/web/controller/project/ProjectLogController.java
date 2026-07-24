@@ -3,6 +3,7 @@ package com.laigeoffer.pmhub.web.controller.project;
 import com.laigeoffer.pmhub.common.core.domain.AjaxResult;
 import com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO;
 import com.laigeoffer.pmhub.project.service.ProjectLogService;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,8 @@ public class ProjectLogController {
 
     @Autowired
     private ProjectLogService projectLogService;
+    @Autowired
+    private ApplicationAccessService applicationAccessService;
 
     /**
      * 项目动态
@@ -30,6 +33,7 @@ public class ProjectLogController {
     @PostMapping("/list")
     @PreAuthorize("@ss.hasPermi('project:log:list')")
     public AjaxResult list(@RequestBody ProjectVO projectVO) {
+        applicationAccessService.requireProjectRead(projectVO.getProjectId());
         return AjaxResult.success(projectLogService.list(projectVO));
     }
 

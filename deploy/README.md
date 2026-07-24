@@ -17,7 +17,8 @@
 
 | 服务 | 容器端口 | 默认宿主机端口 | 暴露范围 |
 |---|---:|---:|---|
-| Web | 80 | 18081 | `0.0.0.0` |
+| Web HTTP | 80 | 18081 | `0.0.0.0` |
+| Web HTTPS | 443 | 18443 | `0.0.0.0` |
 | Backend | 5010 | 不映射 | Compose 内网 |
 | MySQL | 3306 | 13307 | `127.0.0.1` |
 | Redis | 6379 | 16381 | `127.0.0.1` |
@@ -83,15 +84,16 @@ Windows 远程检查：
 .\scripts\health-check.ps1 -BaseUrl 'http://192.168.5.15:18081'
 ```
 
-检查脚本同时验证首页 200 和 Druid、Swagger 404。
+检查脚本同时验证 HTTP/HTTPS、TLS 安全响应头、首页 200 和 Druid、Swagger 404。
 
 ## 7. 数据库升级
 
 ```bash
 ./scripts/apply-phase2.sh
+./scripts/apply-phase5.sh
 ```
 
-该脚本应用 `pmhub-boot/sql/opshub_phase2.sql`。执行前先运行备份脚本，执行后重新登录系统。
+两个脚本依次应用菜单角色升级和第五阶段工单安全升级。执行前先运行备份脚本，执行后重新登录系统。
 
 ## 8. 部署审批流程
 
@@ -169,3 +171,22 @@ docker compose --env-file .env down
 - [备份恢复](../docs/phase-4/07-备份恢复手册.md)
 - [升级与回滚](../docs/phase-4/08-升级与回滚手册.md)
 - [常见错误排查](../docs/phase-4/09-常见错误排查.md)
+- [第五阶段安全闭环总归档](../docs/phase-5/README.md)
+
+## 14. 自动化验收
+
+```bash
+./tests/source-regression.sh
+
+export OPSHUB_BASE_URL=http://127.0.0.1:18081
+export OPSHUB_HTTPS_URL=https://127.0.0.1:18443
+export OPSHUB_ACCEPTANCE_USERNAME=admin
+read -s -p '验收账号密码: ' OPSHUB_ACCEPTANCE_PASSWORD
+export OPSHUB_ACCEPTANCE_PASSWORD
+./tests/api-acceptance.sh
+unset OPSHUB_ACCEPTANCE_PASSWORD
+
+./tests/backup-restore-acceptance.sh
+```
+
+验收账号必须来自服务器受限凭据文件或临时环境变量，禁止写入脚本和仓库。

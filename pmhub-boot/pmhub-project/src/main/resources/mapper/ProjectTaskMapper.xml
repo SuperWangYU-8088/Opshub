@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectTaskMapper">
     <select id="queryMyCreatedTaskList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select pt.id as taskId, pt.project_id, pt.status, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt left join pmhub_project_stage ps on pt.project_stage_id = ps.id
+        select pt.id as taskId, pt.project_id, pt.status, pt.ops_status, pt.work_order_no, pt.work_order_type, pt.risk_level, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt left join pmhub_project_stage ps on pt.project_stage_id = ps.id
         where pt.deleted = 0 and pt.created_by = #{username}
         <if test="projectId != null and projectId != ''">
             and pt.project_id =#{projectId}
@@ -12,7 +12,7 @@
         order by pt.created_time desc
     </select>
     <select id="queryMyExecutedTaskList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select pt.id as taskId, pt.project_id, pt.status, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt left join pmhub_project_stage ps on pt.project_stage_id = ps.id
+        select pt.id as taskId, pt.project_id, pt.status, pt.ops_status, pt.work_order_no, pt.work_order_type, pt.risk_level, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt left join pmhub_project_stage ps on pt.project_stage_id = ps.id
         where pt.deleted = 0 and pt.user_id = #{userId}
         <if test="projectId != null and projectId != ''">
             and pt.project_id =#{projectId}
@@ -20,7 +20,7 @@
         order by pt.created_time desc
     </select>
     <select id="queryMyPartookTaskList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select pt.id as taskId, pt.project_id, pt.status, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt
+        select pt.id as taskId, pt.project_id, pt.status, pt.ops_status, pt.work_order_no, pt.work_order_type, pt.risk_level, pt.task_name, pt.created_time, ps.stage_name from pmhub_project_task pt
             inner join pmhub_project_member pm on pt.id = pm.pt_id
             left join pmhub_project_stage ps on pt.project_stage_id = ps.id
         where pt.deleted = 0 and pm.type = 'task' and pm.user_id = #{userId}
@@ -30,7 +30,8 @@
         order by pt.created_time desc
     </select>
     <select id="detail" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select p.cover,ps.id as projectStageId, pt.begin_time, pt.end_time, pt.close_time,pt.created_by,pt.created_time,pt.updated_time,pt.description,pt.execute_status,pt.status,pt.user_id,pt.project_id,p.project_name,ps.stage_name
+        select p.cover,ps.id as projectStageId, pt.begin_time, pt.end_time, pt.close_time,pt.created_by,pt.created_time,pt.updated_time,pt.description,pt.execute_status,pt.status,pt.ops_status,pt.user_id,pt.project_id,p.project_name,ps.stage_name,
+             pt.work_order_no,pt.work_order_type,pt.risk_level,pt.impact_scope,pt.verification_plan,pt.rollback_plan,pt.planned_start_time,pt.planned_end_time
              ,pt.task_flow,pt.task_name,pt.task_priority,pt.task_process,pt.close_time
                from pmhub_project_task pt
             left join pmhub_project p on pt.project_id = p.id
@@ -38,7 +39,8 @@
         where pt.id = #{taskId}
     </select>
     <select id="queryChildTask" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select pt.id as taskId, pt.begin_time, pt.end_time, pt.close_time,pt.created_by,pt.created_time,pt.updated_time,pt.description,pt.execute_status,pt.status,pt.user_id,pt.project_id,p.project_name,ps.stage_name
+        select pt.id as taskId, pt.begin_time, pt.end_time, pt.close_time,pt.created_by,pt.created_time,pt.updated_time,pt.description,pt.execute_status,pt.status,pt.ops_status,pt.user_id,pt.project_id,p.project_name,ps.stage_name,
+             pt.work_order_no,pt.work_order_type,pt.risk_level,pt.impact_scope,pt.verification_plan,pt.rollback_plan,pt.planned_start_time,pt.planned_end_time
              ,pt.task_flow,pt.task_name,pt.task_priority,pt.task_process
         from pmhub_project_task pt
                  left join pmhub_project p on pt.project_id = p.id
@@ -46,7 +48,7 @@
         where pt.task_pid = #{taskId} order by pt.created_time desc
     </select>
     <select id="list" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select ptp.approved, ptp.instance_id as procInsId, ptp.deployment_id as deployId, ptp.definition_id, ptp.task_id as taskProcessId,p.project_name, pt.task_process,pt.id as taskId, pt.task_name, ps.stage_name, su.nick_name as executor, pt.status, pt.execute_status, pt.task_priority, su2.nick_name as createdBy, pt.created_time,pt.close_time,pt.begin_time,pt.end_time from pmhub_project_task pt
+        select ptp.approved, ptp.instance_id as procInsId, ptp.deployment_id as deployId, ptp.definition_id, ptp.task_id as taskProcessId,p.project_name, pt.task_process,pt.id as taskId, pt.task_name, pt.work_order_no,pt.work_order_type,pt.risk_level,pt.planned_start_time,pt.planned_end_time, ps.stage_name, su.nick_name as executor, pt.status, pt.ops_status, pt.execute_status, pt.task_priority, su2.nick_name as createdBy, pt.created_time,pt.close_time,pt.begin_time,pt.end_time from pmhub_project_task pt
         left join pmhub_project p on p.id = pt.project_id
         left join pmhub_project_member pm on pt.id = pm.pt_id
         left join pmhub_project_stage ps on pt.project_stage_id = ps.id
@@ -56,6 +58,15 @@
         where pt.deleted = 0 and pm.type = 'task' and pm.user_id = #{userId}
         <if test="data.taskName != null and data.taskName != ''">
             and pt.task_name = #{data.taskName}
+        </if>
+        <if test="data.workOrderNo != null and data.workOrderNo != ''">
+            and pt.work_order_no like concat('%', #{data.workOrderNo}, '%')
+        </if>
+        <if test="data.workOrderType != null and data.workOrderType != ''">
+            and pt.work_order_type = #{data.workOrderType}
+        </if>
+        <if test="data.riskLevel != null and data.riskLevel != ''">
+            and pt.risk_level = #{data.riskLevel}
         </if>
         <if test="data.projectId != null and data.projectId != ''">
             and pt.project_id = #{data.projectId}
@@ -72,6 +83,9 @@
         <if test="data.executeStatus != null">
             and pt.execute_status = #{data.executeStatus}
         </if>
+        <if test="data.opsStatus != null and data.opsStatus != ''">
+            and pt.ops_status = #{data.opsStatus}
+        </if>
         <if test="data.status != null">
             and pt.status = #{data.status}
         </if>
@@ -81,7 +95,7 @@
         order by pt.created_time desc
     </select>
     <select id="taskList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.task.TaskResVO">
-        select ptp.approved, ptp.instance_id as procInsId, ptp.deployment_id as deployId, ptp.definition_id, ptp.task_id as taskProcessId,pt.project_id,p.project_name,pt.task_process,pt.id as taskId, pt.task_name, ps.stage_name, su.nick_name as executor, pt.status, pt.execute_status, pt.task_priority, su2.nick_name as createdBy, pt.created_time,pt.close_time,pt.begin_time,pt.end_time
+        select ptp.approved, ptp.instance_id as procInsId, ptp.deployment_id as deployId, ptp.definition_id, ptp.task_id as taskProcessId,pt.project_id,p.project_name,pt.task_process,pt.id as taskId, pt.task_name, pt.work_order_no,pt.work_order_type,pt.risk_level,pt.planned_start_time,pt.planned_end_time, ps.stage_name, su.nick_name as executor, pt.status, pt.ops_status, pt.execute_status, pt.task_priority, su2.nick_name as createdBy, pt.created_time,pt.close_time,pt.begin_time,pt.end_time
         from pmhub_project_task pt
         left join pmhub_project p on pt.project_id = p.id
         left join pmhub_project_stage ps on pt.project_stage_id = ps.id
@@ -91,6 +105,15 @@
         where pt.deleted = 0 and pt.project_id = #{data.projectId}
         <if test="data.taskName != null and data.taskName != ''">
             and pt.task_name = #{data.taskName}
+        </if>
+        <if test="data.workOrderNo != null and data.workOrderNo != ''">
+            and pt.work_order_no like concat('%', #{data.workOrderNo}, '%')
+        </if>
+        <if test="data.workOrderType != null and data.workOrderType != ''">
+            and pt.work_order_type = #{data.workOrderType}
+        </if>
+        <if test="data.riskLevel != null and data.riskLevel != ''">
+            and pt.risk_level = #{data.riskLevel}
         </if>
         <if test="data.stageCode != null">
             and ps.stage_code = #{data.stageCode}
@@ -103,6 +126,9 @@
         </if>
         <if test="data.executeStatus != null">
             and pt.execute_status = #{data.executeStatus}
+        </if>
+        <if test="data.opsStatus != null and data.opsStatus != ''">
+            and pt.ops_status = #{data.opsStatus}
         </if>
         <if test="data.status != null">
             and pt.status = #{data.status}

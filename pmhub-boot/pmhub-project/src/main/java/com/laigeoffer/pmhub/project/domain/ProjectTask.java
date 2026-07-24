@@ -112,5 +112,33 @@ public class ProjectTask implements Serializable {
     private Date deletedTime;
     private String taskFlow;
 
-}
+    /** OpsHub lifecycle status. */
+    private String opsStatus;
 
+    /** Unique human-readable work-order number. */
+    private String workOrderNo;
+
+    @ForUpdate(fieldName = "工单类型")
+    private String workOrderType;
+
+    @ForUpdate(fieldName = "风险等级")
+    private String riskLevel;
+
+    @ForUpdate(fieldName = "影响范围")
+    private String impactScope;
+
+    @ForUpdate(fieldName = "验证方案")
+    private String verificationPlan;
+
+    @ForUpdate(fieldName = "回滚方案")
+    private String rollbackPlan;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ForUpdate(fieldName = "计划开始时间")
+    private Date plannedStartTime;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ForUpdate(fieldName = "计划结束时间")
+    private Date plannedEndTime;
+
+}

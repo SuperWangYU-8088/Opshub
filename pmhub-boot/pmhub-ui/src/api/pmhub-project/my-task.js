@@ -76,6 +76,14 @@ export function updateTaskDetailApi(data) {
   })
 }
 
+export function transitionTaskStatusApi(data) {
+  return request({
+    url: "/project/task/transition",
+    method: "post",
+    data,
+  })
+}
+
 // 详情 - 查询子任务
 export function getSubTaskListApi(taskId) {
   return request({

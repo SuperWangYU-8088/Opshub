@@ -1,6 +1,7 @@
 package com.laigeoffer.pmhub.project.domain.vo.project.task;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -9,6 +10,7 @@ import java.util.Date;
  * @author canghe
  * @date 2022-12-12 10:36
  */
+@Data
 public class TaskResVO {
     /**
      * 项目id
@@ -35,6 +37,18 @@ public class TaskResVO {
      */
     private Integer status;
     private String statusName;
+    private String opsStatus;
+    private String opsStatusName;
+    private String workOrderNo;
+    private String workOrderType;
+    private String riskLevel;
+    private String impactScope;
+    private String verificationPlan;
+    private String rollbackPlan;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date plannedStartTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date plannedEndTime;
     /**
      * 执行人
      */
@@ -209,6 +223,22 @@ public class TaskResVO {
 
     public void setStatusName(String statusName) {
         this.statusName = statusName;
+    }
+
+    public String getOpsStatus() {
+        return opsStatus;
+    }
+
+    public void setOpsStatus(String opsStatus) {
+        this.opsStatus = opsStatus;
+    }
+
+    public String getOpsStatusName() {
+        return opsStatusName;
+    }
+
+    public void setOpsStatusName(String opsStatusName) {
+        this.opsStatusName = opsStatusName;
     }
 
     public String getExecutor() {

@@ -10,6 +10,7 @@ import com.laigeoffer.pmhub.common.core.page.Table2DataInfo;
 import com.laigeoffer.pmhub.common.enums.BusinessType;
 import com.laigeoffer.pmhub.common.utils.JsonUtils;
 import com.laigeoffer.pmhub.common.utils.poi.ExcelUtil;
+import com.laigeoffer.pmhub.project.service.ApplicationAccessService;
 import com.laigeoffer.pmhub.workflow.core.domain.ProcessQuery;
 import com.laigeoffer.pmhub.workflow.domain.bo.WfCopyBo;
 import com.laigeoffer.pmhub.workflow.domain.vo.*;
@@ -39,6 +40,7 @@ public class WfProcessController extends BaseController {
 
     private final IWfProcessService processService;
     private final IWfCopyService copyService;
+    private final ApplicationAccessService applicationAccessService;
 
     /**
      * 查询可发起流程列表
@@ -216,6 +218,8 @@ public class WfProcessController extends BaseController {
     @PreAuthorize("@ss.hasPermi('workflow:process:start')")
     @PostMapping("/startTaskApprove/{taskId}/{processDefId}")
     public R<Void> startTaskProcessDefId(@PathVariable(value = "taskId") String taskId, @PathVariable(value = "processDefId") String processDefId, @RequestParam("url") String url, @RequestBody Map<String, Object> variables) {
+        applicationAccessService.requireTaskApproval(taskId);
+        applicationAccessService.enrichTaskApprovalVariables(taskId, variables);
         processService.startTaskProcessByDefId(taskId, processDefId, url, variables);
         return R.ok("流程启动成功");
 

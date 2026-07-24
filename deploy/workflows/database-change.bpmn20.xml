@@ -9,7 +9,7 @@
   <process id="ops_database_change" name="数据库变更申请" isExecutable="true">
     <documentation>应用负责人确认业务影响，数据库负责人复核脚本，运维负责人审批并确认执行。</documentation>
     <startEvent id="start" name="提交申请" flowable:formKey="key_90010001" flowable:initiator="initiator" />
-    <userTask id="app_owner_approval" name="应用负责人审批" flowable:candidateGroups="ROLE203" flowable:formKey="key_90010001" />
+    <userTask id="app_owner_approval" name="应用负责人审批" flowable:candidateUsers="${appOwnerId}" flowable:formKey="key_90010001" />
     <userTask id="database_owner_approval" name="数据库负责人审批" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
     <userTask id="ops_lead_approval" name="运维负责人审批" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
     <userTask id="database_execution" name="数据库变更执行与验证" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />

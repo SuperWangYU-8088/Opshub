@@ -28,6 +28,7 @@ import com.laigeoffer.pmhub.system.service.IPmhubAsyncService;
 import com.laigeoffer.pmhub.oa.utils.RocketMqUtils;
 import com.laigeoffer.pmhub.oa.utils.wx.MessageUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Disabled;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -42,6 +43,7 @@ import java.util.List;
  * @date 2022-12-13 10:29
  */
 @SpringBootTest(classes = PmhubApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Disabled("Legacy integration demos require external services and may send real notifications")
 public class PmhubApplicationTests {
 
     @Autowired

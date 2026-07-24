@@ -1,0 +1,12 @@
+OpsHub workflow validation
+Date: 2026-07-24
+
+ops_production_release: version 2
+ops_database_change: version 2
+ops_server_access: version 2
+
+Acceptance work order ID: bd38fca3fc3b4a0f33cd4fb9c2500b81
+Work order number: OPS-20260724113456-92BB9099
+Lifecycle status: APPROVING
+Process instance ID: c0d50bfe-8710-11f1-a918-2238dfb5d818
+Flowable business key matched work-order ID: YES

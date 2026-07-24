@@ -16,7 +16,7 @@ import com.laigeoffer.pmhub.common.core.domain.entity.SysRole;
 import com.laigeoffer.pmhub.common.core.domain.entity.SysUser;
 import com.laigeoffer.pmhub.common.core.page.Table2DataInfo;
 import com.laigeoffer.pmhub.common.enums.ProjectStatusEnum;
-import com.laigeoffer.pmhub.common.enums.ProjectTaskStatusEnum;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.DateUtils;
 import com.laigeoffer.pmhub.common.utils.JsonUtils;
@@ -862,10 +862,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                     if ("1".equals(list.get(0).getType())) {
                         throw new ServiceException("该审批流程已通过，无需再次发起");
                     }
-                    if ("3".equals(list.get(0).getType())) {
-                        // 将任务状态改为进行中
-                        wfTaskProcessMapper.updateTaskStatus3(extraId);
-                    }
+                    // Rejected work orders remain in draft until they are submitted again.
                 }
             }
             if (ts.contains(type)) {
@@ -875,8 +872,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
             }
 
         } else {
-            if (ProjectStatusEnum.PROJECT.getStatusName().equals(type) || ProjectStatusEnum.TASK.getStatusName().equals(type)) {
-                // 将任务状态改为进行中
+            if (ProjectStatusEnum.PROJECT.getStatusName().equals(type)) {
                 wfTaskProcessMapper.updateTaskStatus3(extraId);
             }
 //            if (types.contains(type)) {
@@ -916,7 +912,14 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         String userIdStr = TaskUtils.getUserId();
         identityService.setAuthenticatedUserId(userIdStr);
         variables.put(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR, userIdStr);
-        // 发起流程实例
+        Object workOrderId = variables.get("workOrderId");
+        if (ProjectStatusEnum.TASK.getStatusName().equals(type) && ObjectUtil.isNotNull(workOrderId)) {
+            return runtimeService.createProcessInstanceBuilder()
+                    .processDefinitionId(procDef.getId())
+                    .businessKey(workOrderId.toString())
+                    .variables(variables)
+                    .start();
+        }
         return runtimeService.startProcessInstanceById(procDef.getId(), variables);
         // 第一个用户任务为发起人，则自动完成任务
         // wfTaskService.startFirstTask(processInstance, variables);
@@ -1092,15 +1095,16 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
      * @param variables
      */
     private void startTaskProcess(String taskId, ProcessDefinition procDef, String url, Map<String, Object> variables) {
-        // 任务审批相关逻辑
-        Integer status = wfTaskProcessMapper.selectStatusByTaskId(taskId);
-        if (!ProjectTaskStatusEnum.FINISHED.getStatus().equals(status)) {
-            throw new ServiceException("执行状态为已完成才能发起审批");
+        String opsStatus = wfTaskProcessMapper.selectOpsStatusByTaskId(taskId);
+        if (!OpsWorkOrderStatusEnum.DRAFT.getStatus().equals(opsStatus)) {
+            throw new ServiceException("只有草稿状态的工单可以发起审批");
         }
 
         WfTaskProcess wfTaskProcess = getWfTaskProcess(taskId, ProcessUtils.TASK_APPROVAL_TYPE);
+        variables.put("workOrderId", taskId);
         ProcessInstance processInstance = startCommonProcess(procDef, ProcessUtils.TASK_APPROVAL_TYPE, url, variables);
         updateWfTaskProcess(wfTaskProcess, processInstance, url);
+        wfTaskProcessMapper.updateOpsStatus(taskId, OpsWorkOrderStatusEnum.APPROVING.getStatus());
     }
 
 

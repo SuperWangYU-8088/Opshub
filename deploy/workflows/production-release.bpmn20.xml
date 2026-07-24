@@ -9,7 +9,7 @@
   <process id="ops_production_release" name="生产发布申请" isExecutable="true">
     <documentation>申请人发起，应用负责人和运维负责人依次审批，最后由运维负责人确认执行。</documentation>
     <startEvent id="start" name="提交申请" flowable:formKey="key_90010001" flowable:initiator="initiator" />
-    <userTask id="app_owner_approval" name="应用负责人审批" flowable:candidateGroups="ROLE203" flowable:formKey="key_90010001" />
+    <userTask id="app_owner_approval" name="应用负责人审批" flowable:candidateUsers="${appOwnerId}" flowable:formKey="key_90010001" />
     <userTask id="ops_lead_approval" name="运维负责人审批" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
     <userTask id="release_execution" name="发布执行与验证" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
     <endEvent id="end" name="流程完成" />

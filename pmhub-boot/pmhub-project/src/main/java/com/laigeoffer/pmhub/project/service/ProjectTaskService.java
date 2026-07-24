@@ -53,6 +53,8 @@ public interface ProjectTaskService extends IService<ProjectTask> {
 
     void edit(TaskReqVO taskReqVO);
 
+    void transitionOpsStatus(OpsStatusTransitionVO transitionVO);
+
     List<TaskResVO> queryChildTask(TaskReqVO taskReqVO);
 
     List<BurnDownChartVO> burnDownChart(ProjectVO projectVO);
