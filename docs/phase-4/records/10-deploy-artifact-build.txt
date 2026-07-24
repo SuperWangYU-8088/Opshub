@@ -1,0 +1,25 @@
+OpsHub 部署产物构建脚本实测
+检查日期：2026-07-24
+
+[命令]
+$env:PATH="D:\software\01environment\node16\node-v16.20.2-win-x64;$env:PATH"
+.\deploy\scripts\build.ps1
+
+[结果]
+Maven 3.6.3 全部 10 个模块：BUILD SUCCESS
+npm ci：退出码 0
+Vue 生产构建：DONE Build complete
+build.ps1：退出码 0
+
+[产物]
+deploy/artifacts/opshub.jar
+大小：130190363 bytes
+SHA-256：e533c2a369d3225e4b9e5d87e4e521331bd7cd95ec7be1e6a80c9ea1f660349b
+
+deploy/artifacts/web/index.html
+大小：10658 bytes
+SHA-256：b9751a7b4a580f075a944986adb80d483a30fcb29cc3aecf0ef7e4bc29134e99
+
+[说明]
+构建脚本已修复 Windows PowerShell 将 npm 正常 stderr 警告误判为失败的问题。
+构建产物和 SHA256SUMS 保存在本地，但由 deploy/.gitignore 排除，不进入远程仓库。

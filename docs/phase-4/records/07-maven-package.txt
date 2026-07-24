@@ -1,0 +1,310 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] pmhub                                                              [pom]
+[INFO] pmhub-common                                                       [jar]
+[INFO] pmhub-system                                                       [jar]
+[INFO] pmhub-framework                                                    [jar]
+[INFO] pmhub-quartz                                                       [jar]
+[INFO] pmhub-generator                                                    [jar]
+[INFO] pmhub-oa                                                           [jar]
+[INFO] pmhub-workflow                                                     [jar]
+[INFO] pmhub-project                                                      [jar]
+[INFO] pmhub-admin                                                        [jar]
+[INFO]
+[INFO] ---------------------< com.laigeoffer.pmhub:pmhub >---------------------
+[INFO] Building pmhub 0.0.1-SNAPSHOT                                     [1/10]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub ---
+[INFO]
+[INFO] -----------------< com.laigeoffer.pmhub:pmhub-common >------------------
+[INFO] Building pmhub-common 0.0.1-SNAPSHOT                              [2/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-common ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-common\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-common\src\main\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 142 source files to E:\files\project\opshub\pmhub-boot\pmhub-common\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-common/src/main/java/com/laigeoffer/pmhub/common/annotation/Excel.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-common/src/main/java/com/laigeoffer/pmhub/common/annotation/Excel.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-common/src/main/java/com/laigeoffer/pmhub/common/aspect/SecrecyAspect.java: E:\files\project\opshub\pmhub-boot\pmhub-common\src\main\java\com\laigeoffer\pmhub\common\aspect\SecrecyAspect.javaʹ����δ�����򲻰�ȫ�Ĳ�����
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-common/src/main/java/com/laigeoffer/pmhub/common/aspect/SecrecyAspect.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-common\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-common ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-common ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-common ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-common\target\pmhub-common-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] -----------------< com.laigeoffer.pmhub:pmhub-system >------------------
+[INFO] Building pmhub-system 0.0.1-SNAPSHOT                              [3/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-system ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-system\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-system ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 15 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-system ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 65 source files to E:\files\project\opshub\pmhub-boot\pmhub-system\target\classes
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-system ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-system\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-system ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-system ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-system ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-system\target\pmhub-system-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] ----------------< com.laigeoffer.pmhub:pmhub-framework >----------------
+[INFO] Building pmhub-framework 0.0.1-SNAPSHOT                           [4/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-framework ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-framework\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-framework ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-framework\src\main\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-framework ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 50 source files to E:\files\project\opshub\pmhub-boot\pmhub-framework\target\classes
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-framework ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-framework\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-framework ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-framework ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-framework ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-framework\target\pmhub-framework-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] -----------------< com.laigeoffer.pmhub:pmhub-quartz >------------------
+[INFO] Building pmhub-quartz 0.0.1-SNAPSHOT                              [5/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-quartz ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-quartz\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-quartz ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-quartz ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 18 source files to E:\files\project\opshub\pmhub-boot\pmhub-quartz\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-quartz/src/main/java/com/laigeoffer/pmhub/quartz/util/JobInvokeUtil.java: E:\files\project\opshub\pmhub-boot\pmhub-quartz\src\main\java\com\laigeoffer\pmhub\quartz\util\JobInvokeUtil.javaʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-quartz/src/main/java/com/laigeoffer/pmhub/quartz/util/JobInvokeUtil.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-quartz ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-quartz\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-quartz ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-quartz ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-quartz ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-quartz\target\pmhub-quartz-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] ----------------< com.laigeoffer.pmhub:pmhub-generator >----------------
+[INFO] Building pmhub-generator 0.0.1-SNAPSHOT                           [6/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-generator ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-generator\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 25 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-generator ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 13 source files to E:\files\project\opshub\pmhub-boot\pmhub-generator\target\classes
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-generator\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-generator ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to E:\files\project\opshub\pmhub-boot\pmhub-generator\target\test-classes
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-generator ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-generator ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-generator\target\pmhub-generator-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] -------------------< com.laigeoffer.pmhub:pmhub-oa >--------------------
+[INFO] Building pmhub-oa 0.0.1-SNAPSHOT                                  [7/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-oa ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-oa\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-oa ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-oa\src\main\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-oa ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 52 source files to E:\files\project\opshub\pmhub-boot\pmhub-oa\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-oa/src/main/java/com/laigeoffer/pmhub/oa/utils/wx/PublicUtil.java: E:\files\project\opshub\pmhub-boot\pmhub-oa\src\main\java\com\laigeoffer\pmhub\oa\utils\wx\PublicUtil.javaʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-oa/src/main/java/com/laigeoffer/pmhub/oa/utils/wx/PublicUtil.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-oa ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-oa\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-oa ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-oa ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-oa ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-oa\target\pmhub-oa-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] ----------------< com.laigeoffer.pmhub:pmhub-workflow >-----------------
+[INFO] Building pmhub-workflow 0.0.1-SNAPSHOT                            [8/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-workflow ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-workflow\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-workflow ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 6 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-workflow ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 112 source files to E:\files\project\opshub\pmhub-boot\pmhub-workflow\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-workflow/src/main/java/com/laigeoffer/pmhub/workflow/listener/GlobalProcessStartedListener.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-workflow/src/main/java/com/laigeoffer/pmhub/workflow/listener/GlobalProcessStartedListener.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-workflow ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-workflow\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-workflow ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-workflow ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-workflow ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-workflow\target\pmhub-workflow-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] -----------------< com.laigeoffer.pmhub:pmhub-project >-----------------
+[INFO] Building pmhub-project 0.0.1-SNAPSHOT                             [9/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-project ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-project\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-project ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 5 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-project ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 92 source files to E:\files\project\opshub\pmhub-boot\pmhub-project\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-project/src/main/java/com/laigeoffer/pmhub/project/job/TaskOverdueWeekNotifyJob.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-project/src/main/java/com/laigeoffer/pmhub/project/job/TaskOverdueWeekNotifyJob.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-project ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-project\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-project ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-project ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-project ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-project\target\pmhub-project-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] ------------------< com.laigeoffer.pmhub:pmhub-admin >------------------
+[INFO] Building pmhub-admin 0.0.1-SNAPSHOT                              [10/10]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ pmhub-admin ---
+[INFO] Deleting E:\files\project\opshub\pmhub-boot\pmhub-admin\target
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ pmhub-admin ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 16 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ pmhub-admin ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 41 source files to E:\files\project\opshub\pmhub-boot\pmhub-admin\target\classes
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-admin/src/main/java/com/laigeoffer/pmhub/web/controller/workflow/WfDeployController.java: E:\files\project\opshub\pmhub-boot\pmhub-admin\src\main\java\com\laigeoffer\pmhub\web\controller\workflow\WfDeployController.javaʹ�û򸲸����ѹ�ʱ�� API��
+[WARNING] /E:/files/project/opshub/pmhub-boot/pmhub-admin/src/main/java/com/laigeoffer/pmhub/web/controller/workflow/WfDeployController.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ pmhub-admin ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory E:\files\project\opshub\pmhub-boot\pmhub-admin\src\test\resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ pmhub-admin ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to E:\files\project\opshub\pmhub-boot\pmhub-admin\target\test-classes
+[INFO]
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ pmhub-admin ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ pmhub-admin ---
+[INFO] Building jar: E:\files\project\opshub\pmhub-boot\pmhub-admin\target\pmhub-admin.jar
+[INFO]
+[INFO] --- spring-boot-maven-plugin:2.1.1.RELEASE:repackage (default) @ pmhub-admin ---
+[INFO] Replacing main artifact with repackaged archive
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for pmhub 0.0.1-SNAPSHOT:
+[INFO]
+[INFO] pmhub .............................................. SUCCESS [  0.066 s]
+[INFO] pmhub-common ....................................... SUCCESS [  3.602 s]
+[INFO] pmhub-system ....................................... SUCCESS [  1.275 s]
+[INFO] pmhub-framework .................................... SUCCESS [  1.331 s]
+[INFO] pmhub-quartz ....................................... SUCCESS [  0.847 s]
+[INFO] pmhub-generator .................................... SUCCESS [  1.483 s]
+[INFO] pmhub-oa ........................................... SUCCESS [  1.375 s]
+[INFO] pmhub-workflow ..................................... SUCCESS [  2.531 s]
+[INFO] pmhub-project ...................................... SUCCESS [  1.893 s]
+[INFO] pmhub-admin ........................................ SUCCESS [  3.368 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.928 s
+[INFO] Finished at: 2026-07-24T09:34:50+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1071,6 +1071,9 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         if (ObjectUtil.isNotNull(procDef) && procDef.isSuspended()) {
             throw new ServiceException("流程已被挂起，请先激活流程");
         }
+        // 通用变更审批没有业务详情页，仍需提供全局任务监听器依赖的基础变量。
+        variables.putIfAbsent(ProcessUtils.APPROVAL_TYPE, "OPS_CHANGE");
+        variables.putIfAbsent(ProcessUtils.TASK_DETAIL_URL_KEY, "/workflow/process/own");
         // 设置流程发起人Id到流程中
         String userIdStr = TaskUtils.getUserId();
         identityService.setAuthenticatedUserId(userIdStr);

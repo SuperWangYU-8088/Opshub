@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="https://opshub.local/workflow">
+  <process id="ops_server_access" name="服务器权限申请" isExecutable="true">
+    <documentation>部门负责人和运维负责人审批后开通权限，到期由运维负责人完成回收确认。</documentation>
+    <startEvent id="start" name="提交申请" flowable:formKey="key_90010001" flowable:initiator="initiator" />
+    <userTask id="department_owner_approval" name="部门负责人审批" flowable:candidateGroups="ROLE203" flowable:formKey="key_90010001" />
+    <userTask id="ops_lead_approval" name="运维负责人审批" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
+    <userTask id="access_provision" name="权限开通" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
+    <userTask id="access_revoke" name="到期回收" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
+    <endEvent id="end" name="流程完成" />
+    <sequenceFlow id="flow_1" sourceRef="start" targetRef="department_owner_approval" />
+    <sequenceFlow id="flow_2" sourceRef="department_owner_approval" targetRef="ops_lead_approval" />
+    <sequenceFlow id="flow_3" sourceRef="ops_lead_approval" targetRef="access_provision" />
+    <sequenceFlow id="flow_4" sourceRef="access_provision" targetRef="access_revoke" />
+    <sequenceFlow id="flow_5" sourceRef="access_revoke" targetRef="end" />
+  </process>
+  <bpmndi:BPMNDiagram id="diagram_server_access">
+    <bpmndi:BPMNPlane id="plane_server_access" bpmnElement="ops_server_access">
+      <bpmndi:BPMNShape id="shape_start" bpmnElement="start"><omgdc:Bounds x="80" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_department_owner" bpmnElement="department_owner_approval"><omgdc:Bounds x="160" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_ops_lead" bpmnElement="ops_lead_approval"><omgdc:Bounds x="330" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_provision" bpmnElement="access_provision"><omgdc:Bounds x="500" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_revoke" bpmnElement="access_revoke"><omgdc:Bounds x="670" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_end" bpmnElement="end"><omgdc:Bounds x="840" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_1" bpmnElement="flow_1"><omgdi:waypoint x="116" y="150" /><omgdi:waypoint x="160" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_2" bpmnElement="flow_2"><omgdi:waypoint x="280" y="150" /><omgdi:waypoint x="330" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_3" bpmnElement="flow_3"><omgdi:waypoint x="450" y="150" /><omgdi:waypoint x="500" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_4" bpmnElement="flow_4"><omgdi:waypoint x="620" y="150" /><omgdi:waypoint x="670" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_5" bpmnElement="flow_5"><omgdi:waypoint x="790" y="150" /><omgdi:waypoint x="840" y="150" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

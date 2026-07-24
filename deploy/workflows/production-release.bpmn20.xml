@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="https://opshub.local/workflow">
+  <process id="ops_production_release" name="生产发布申请" isExecutable="true">
+    <documentation>申请人发起，应用负责人和运维负责人依次审批，最后由运维负责人确认执行。</documentation>
+    <startEvent id="start" name="提交申请" flowable:formKey="key_90010001" flowable:initiator="initiator" />
+    <userTask id="app_owner_approval" name="应用负责人审批" flowable:candidateGroups="ROLE203" flowable:formKey="key_90010001" />
+    <userTask id="ops_lead_approval" name="运维负责人审批" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
+    <userTask id="release_execution" name="发布执行与验证" flowable:candidateGroups="ROLE201" flowable:formKey="key_90010001" />
+    <endEvent id="end" name="流程完成" />
+    <sequenceFlow id="flow_1" sourceRef="start" targetRef="app_owner_approval" />
+    <sequenceFlow id="flow_2" sourceRef="app_owner_approval" targetRef="ops_lead_approval" />
+    <sequenceFlow id="flow_3" sourceRef="ops_lead_approval" targetRef="release_execution" />
+    <sequenceFlow id="flow_4" sourceRef="release_execution" targetRef="end" />
+  </process>
+  <bpmndi:BPMNDiagram id="diagram_production_release">
+    <bpmndi:BPMNPlane id="plane_production_release" bpmnElement="ops_production_release">
+      <bpmndi:BPMNShape id="shape_start" bpmnElement="start"><omgdc:Bounds x="100" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_app_owner" bpmnElement="app_owner_approval"><omgdc:Bounds x="200" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_ops_lead" bpmnElement="ops_lead_approval"><omgdc:Bounds x="380" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_execution" bpmnElement="release_execution"><omgdc:Bounds x="560" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_end" bpmnElement="end"><omgdc:Bounds x="740" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_1" bpmnElement="flow_1"><omgdi:waypoint x="136" y="150" /><omgdi:waypoint x="200" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_2" bpmnElement="flow_2"><omgdi:waypoint x="320" y="150" /><omgdi:waypoint x="380" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_3" bpmnElement="flow_3"><omgdi:waypoint x="500" y="150" /><omgdi:waypoint x="560" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_4" bpmnElement="flow_4"><omgdi:waypoint x="680" y="150" /><omgdi:waypoint x="740" y="150" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

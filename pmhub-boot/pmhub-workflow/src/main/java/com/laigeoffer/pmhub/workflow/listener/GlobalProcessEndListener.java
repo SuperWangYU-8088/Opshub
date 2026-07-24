@@ -80,11 +80,15 @@ public class GlobalProcessEndListener extends AbstractFlowableEngineEventListene
         FlowableEntityEventImpl flowableEntityEvent = (FlowableEntityEventImpl) event;
         ExecutionEntityImpl processInstance = (ExecutionEntityImpl) flowableEntityEvent.getEntity();
 
-        String type = processInstance.getVariable(ProcessUtils.APPROVAL_TYPE).toString();
+        Object approvalTypeValue = processInstance.getVariable(ProcessUtils.APPROVAL_TYPE);
+        String type = ObjectUtil.isNull(approvalTypeValue) ? "OPS_CHANGE" : approvalTypeValue.toString();
 
         // 获取申请人的微信
-        SysUser sysUser = wfCopyMapper.selectUserById(Long.parseLong(processInstance.getVariable(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR).toString()));
-        String createWxName = sysUser.getUserWxName();
+        Object initiatorValue = processInstance.getVariable(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR);
+        SysUser sysUser = ObjectUtil.isNull(initiatorValue)
+                ? null
+                : wfCopyMapper.selectUserById(Long.parseLong(initiatorValue.toString()));
+        String createWxName = ObjectUtil.isNull(sysUser) ? null : sysUser.getUserWxName();
 
         String definitionId = processInstance.getProcessDefinitionKey();
         String instId = processInstance.getId();

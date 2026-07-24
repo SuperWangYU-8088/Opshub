@@ -1,0 +1,341 @@
+
+> opshub-web@0.0.1-SNAPSHOT build:prod
+> vue-cli-service build
+
+
+
+ WARNING  Compiled with 3 warnings09:35:25
+
+ warning  in ./src/utils/generator/js.js
+
+"export 'trigger' was not found in './config'
+
+ warning
+
+asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets:
+  static/img/login-background-ops.104934f3.jpg (921 KiB)
+  static/img/fontawesome-webfont.acf3dcb7.svg (437 KiB)
+  static/css/app.80f63ab6.css (264 KiB)
+  static/js/chunk-0fcddb64.453e8262.js (844 KiB)
+  static/js/chunk-12f59cbe.77718edd.js (548 KiB)
+  static/js/chunk-180b3352.5f90b30d.js (2.4 MiB)
+  static/js/chunk-3f1abb94.48e52bde.js (335 KiB)
+  static/js/chunk-9bd6d96a.f9729d41.js (553 KiB)
+  static/js/chunk-elementUI.b8e23f27.js (680 KiB)
+  static/js/chunk-libs.74b81439.js (559 KiB)
+  libs/monaco-editor/vs/editor/editor.main.nls.ru.js (317 KiB)
+  libs/monaco-editor/vs/language/html/htmlMode.js (461 KiB)
+  libs/monaco-editor/vs/language/html/htmlWorker.js (452 KiB)
+  libs/monaco-editor/vs/language/css/cssMode.js (779 KiB)
+  libs/monaco-editor/vs/language/css/cssWorker.js (772 KiB)
+  libs/monaco-editor/vs/editor/editor.main.js (2.43 MiB)
+  libs/monaco-editor/vs/language/typescript/tsWorker.js (4.19 MiB)
+  static/js/chunk-0fcddb64.453e8262.js.gz (291 KiB)
+  static/js/chunk-180b3352.5f90b30d.js.gz (634 KiB)
+  libs/monaco-editor/vs/editor/editor.main.js.gz (620 KiB)
+  libs/monaco-editor/vs/language/typescript/tsWorker.js.gz (931 KiB)
+
+ warning
+
+entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+Entrypoints:
+  app (1.73 MiB)
+      static/js/chunk-elementUI.b8e23f27.js
+      static/css/chunk-libs.ea078ece.css
+      static/js/chunk-libs.74b81439.js
+      static/css/app.80f63ab6.css
+      static/js/app.ce2662fe.js
+
+
+  File                                      Size             Gzipped
+
+  dist\libs\monaco-editor\vs\language\ty    4293.13 KiB      935.39 KiB
+  pescript\tsWorker.js
+  dist\libs\monaco-editor\vs\editor\edit    2483.83 KiB      621.83 KiB
+  or.main.js
+  dist\static\js\chunk-180b3352.5f90b30d    2455.46 KiB      636.17 KiB
+  .js
+  dist\static\js\chunk-0fcddb64.453e8262    844.05 KiB       291.59 KiB
+  .js
+  dist\libs\monaco-editor\vs\language\cs    778.78 KiB       151.66 KiB
+  s\cssMode.js
+  dist\libs\monaco-editor\vs\language\cs    771.85 KiB       149.24 KiB
+  s\cssWorker.js
+  dist\static\js\chunk-elementUI.b8e23f2    679.71 KiB       167.38 KiB
+  7.js
+  dist\static\js\chunk-libs.74b81439.js     558.80 KiB       162.69 KiB
+  dist\static\js\chunk-9bd6d96a.f9729d41    553.37 KiB       154.65 KiB
+  .js
+  dist\static\js\chunk-12f59cbe.77718edd    548.44 KiB       157.71 KiB
+  .js
+  dist\libs\monaco-editor\vs\language\ht    460.57 KiB       105.77 KiB
+  ml\htmlMode.js
+  dist\libs\monaco-editor\vs\language\ht    451.83 KiB       103.84 KiB
+  ml\htmlWorker.js
+  dist\static\js\chunk-3f1abb94.48e52bde    335.00 KiB       90.59 KiB
+  .js
+  dist\libs\monaco-editor\vs\editor\edit    317.08 KiB       27.22 KiB
+  or.main.nls.ru.js
+  dist\static\js\app.ce2662fe.js            234.45 KiB       75.90 KiB
+  dist\static\js\chunk-90a678b0.9aa12d3a    195.52 KiB       54.68 KiB
+  .js
+  dist\static\js\chunk-3b864f98.f7997de3    181.17 KiB       33.49 KiB
+  .js
+  dist\libs\monaco-editor\vs\base\worker    176.42 KiB       57.12 KiB
+  \workerMain.js
+  dist\libs\monaco-editor\vs\language\js    161.28 KiB       40.84 KiB
+  on\jsonMode.js
+  dist\libs\monaco-editor\vs\language\js    151.60 KiB       38.37 KiB
+  on\jsonWorker.js
+  dist\libs\monaco-editor\vs\editor\edit    150.18 KiB       20.17 KiB
+  or.main.nls.ja.js
+  dist\libs\monaco-editor\vs\editor\edit    124.57 KiB       18.43 KiB
+  or.main.nls.ko.js
+  dist\static\js\chunk-6539ec65.3d6cd5b5    116.91 KiB       28.46 KiB
+  .js
+  dist\static\js\chunk-d124beec.4933bfe6    114.30 KiB       34.16 KiB
+  .js
+  dist\libs\monaco-editor\vs\editor\edit    98.28 KiB        17.36 KiB
+  or.main.nls.zh-tw.js
+  dist\libs\monaco-editor\vs\editor\edit    96.21 KiB        17.34 KiB
+  or.main.nls.zh-cn.js
+  dist\libs\monaco-editor\vs\editor\edit    80.66 KiB        16.98 KiB
+  or.main.nls.fr.js
+  dist\libs\monaco-editor\vs\editor\edit    75.39 KiB        15.98 KiB
+  or.main.nls.it.js
+  dist\libs\monaco-editor\vs\editor\edit    74.58 KiB        16.42 KiB
+  or.main.nls.es.js
+  dist\libs\monaco-editor\vs\editor\edit    74.03 KiB        17.31 KiB
+  or.main.nls.de.js
+  dist\static\js\chunk-53dbcb75.1b760542    63.99 KiB        17.48 KiB
+  .js
+  dist\libs\monaco-editor\vs\editor\edit    59.18 KiB        13.75 KiB
+  or.main.nls.js
+  dist\static\js\chunk-2d0b2b28.9e271da6    53.59 KiB        16.07 KiB
+  .js
+  dist\static\js\chunk-9fba521c.72204066    45.37 KiB        10.15 KiB
+  .js
+  dist\static\js\chunk-2d212b99.eadf8bea    42.81 KiB        14.09 KiB
+  .js
+  dist\static\js\chunk-2d0e2366.00afd6b9    39.80 KiB        11.30 KiB
+  .js
+  dist\static\js\chunk-26bfd2b8.22e59348    38.01 KiB        10.91 KiB
+  .js
+  dist\static\js\chunk-bdf5026a.759aa9f2    34.89 KiB        8.46 KiB
+  .js
+  dist\static\js\chunk-090629e2.484313c2    31.02 KiB        8.88 KiB
+  .js
+  dist\libs\monaco-editor\vs\loader.js      30.98 KiB        8.98 KiB
+  dist\libs\monaco-editor\vs\language\ty    29.90 KiB        7.38 KiB
+  pescript\tsMode.js
+  dist\static\js\chunk-548b6580.101ed7f2    23.12 KiB        5.52 KiB
+  .js
+  dist\static\js\chunk-2d216214.72aeaf26    21.92 KiB        8.57 KiB
+  .js
+  dist\static\js\chunk-c67e4ce2.d1ba4a96    20.49 KiB        5.13 KiB
+  .js
+  dist\static\js\chunk-4ee1d872.142bcb22    19.91 KiB        6.47 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    18.57 KiB        4.57 KiB
+  ages\solidity\solidity.js
+  dist\libs\monaco-editor\vs\basic-langu    18.21 KiB        6.61 KiB
+  ages\sql\sql.js
+  dist\libs\monaco-editor\vs\basic-langu    17.62 KiB        6.37 KiB
+  ages\pgsql\pgsql.js
+  dist\libs\monaco-editor\vs\basic-langu    16.95 KiB        4.97 KiB
+  ages\powerquery\powerquery.js
+  dist\static\js\chunk-5af55aa4.bcf6c3c5    16.65 KiB        4.13 KiB
+  .js
+  dist\static\js\chunk-3de3fdf0.832f5551    15.77 KiB        4.49 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    14.56 KiB        5.23 KiB
+  ages\mysql\mysql.js
+  dist\static\js\chunk-d19c1a98.33554b42    11.97 KiB        3.28 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    11.92 KiB        4.42 KiB
+  ages\redshift\redshift.js
+  dist\libs\monaco-editor\vs\basic-langu    11.79 KiB        4.41 KiB
+  ages\abap\abap.js
+  dist\static\js\chunk-8ee3fc10.e16045a9    11.65 KiB        2.74 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    9.82 KiB         3.73 KiB
+  ages\clojure\clojure.js
+  dist\static\js\chunk-68702101.6e30d488    9.78 KiB         2.85 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    8.70 KiB         2.71 KiB
+  ages\ruby\ruby.js
+  dist\libs\monaco-editor\vs\basic-langu    8.64 KiB         2.26 KiB
+  ages\razor\razor.js
+  dist\libs\monaco-editor\vs\basic-langu    8.46 KiB         3.23 KiB
+  ages\perl\perl.js
+  dist\libs\monaco-editor\vs\basic-langu    8.24 KiB         2.23 KiB
+  ages\php\php.js
+  dist\libs\monaco-editor\vs\basic-langu    8.08 KiB         2.57 KiB
+  ages\postiats\postiats.js
+  dist\static\js\chunk-dbcedd02.3bbe0c6a    7.99 KiB         3.41 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    7.65 KiB         2.85 KiB
+  ages\systemverilog\systemverilog.js
+  dist\libs\monaco-editor\vs\basic-langu    7.61 KiB         2.39 KiB
+  ages\st\st.js
+  dist\libs\monaco-editor\vs\basic-langu    7.55 KiB         2.25 KiB
+  ages\scala\scala.js
+  dist\libs\monaco-editor\vs\basic-langu    7.38 KiB         2.78 KiB
+  ages\julia\julia.js
+  dist\libs\monaco-editor\vs\basic-langu    6.71 KiB         1.60 KiB
+  ages\handlebars\handlebars.js
+  dist\libs\monaco-editor\vs\basic-langu    6.66 KiB         1.91 KiB
+  ages\scss\scss.js
+  dist\libs\monaco-editor\vs\basic-langu    6.29 KiB         2.24 KiB
+  ages\javascript\javascript.js
+  dist\libs\monaco-editor\vs\basic-langu    6.24 KiB         1.70 KiB
+  ages\twig\twig.js
+  dist\libs\monaco-editor\vs\basic-langu    6.05 KiB         2.22 KiB
+  ages\vb\vb.js
+  dist\libs\monaco-editor\vs\basic-langu    5.61 KiB         2.41 KiB
+  ages\ecl\ecl.js
+  dist\libs\monaco-editor\vs\basic-langu    5.60 KiB         2.25 KiB
+  ages\cpp\cpp.js
+  dist\static\js\chunk-2727631f.06914262    5.41 KiB         1.80 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    5.33 KiB         2.11 KiB
+  ages\typescript\typescript.js
+  dist\static\js\chunk-807510f0.e70c8453    5.28 KiB         2.27 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    5.20 KiB         2.13 KiB
+  ages\msdax\msdax.js
+  dist\libs\monaco-editor\vs\basic-langu    5.11 KiB         1.82 KiB
+  ages\pug\pug.js
+  dist\libs\monaco-editor\vs\basic-langu    4.83 KiB         1.37 KiB
+  ages\html\html.js
+  dist\libs\monaco-editor\vs\basic-langu    4.82 KiB         1.91 KiB
+  ages\csharp\csharp.js
+  dist\libs\monaco-editor\vs\basic-langu    4.78 KiB         1.55 KiB
+  ages\css\css.js
+  dist\libs\monaco-editor\vs\basic-langu    4.62 KiB         1.88 KiB
+  ages\swift\swift.js
+  dist\libs\monaco-editor\vs\basic-langu    4.55 KiB         1.82 KiB
+  ages\dart\dart.js
+  dist\libs\monaco-editor\vs\basic-langu    4.28 KiB         1.57 KiB
+  ages\restructuredtext\restructuredtext
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    4.28 KiB         1.94 KiB
+  ages\apex\apex.js
+  dist\libs\monaco-editor\vs\basic-langu    4.26 KiB         1.94 KiB
+  ages\rust\rust.js
+  dist\libs\monaco-editor\vs\basic-langu    4.20 KiB         1.59 KiB
+  ages\less\less.js
+  dist\libs\monaco-editor\vs\basic-langu    4.12 KiB         1.57 KiB
+  ages\markdown\markdown.js
+  dist\libs\monaco-editor\vs\basic-langu    3.91 KiB         1.50 KiB
+  ages\coffee\coffee.js
+  dist\libs\monaco-editor\vs\basic-langu    3.90 KiB         1.67 KiB
+  ages\hcl\hcl.js
+  dist\libs\monaco-editor\vs\basic-langu    3.88 KiB         1.55 KiB
+  ages\tcl\tcl.js
+  dist\libs\monaco-editor\vs\basic-langu    3.87 KiB         1.67 KiB
+  ages\redis\redis.js
+  dist\libs\monaco-editor\vs\basic-langu    3.86 KiB         1.41 KiB
+  ages\yaml\yaml.js
+  dist\libs\monaco-editor\vs\basic-langu    3.76 KiB         1.65 KiB
+  ages\kotlin\kotlin.js
+  dist\libs\monaco-editor\vs\basic-langu    3.60 KiB         1.56 KiB
+  ages\powershell\powershell.js
+  dist\libs\monaco-editor\vs\basic-langu    3.58 KiB         1.55 KiB
+  ages\python\python.js
+  dist\libs\monaco-editor\vs\basic-langu    3.43 KiB         1.46 KiB
+  ages\r\r.js
+  dist\libs\monaco-editor\vs\basic-langu    3.32 KiB         1.57 KiB
+  ages\pascal\pascal.js
+  dist\libs\monaco-editor\vs\basic-langu    3.32 KiB         1.50 KiB
+  ages\fsharp\fsharp.js
+  dist\libs\monaco-editor\vs\basic-langu    3.30 KiB         1.52 KiB
+  ages\java\java.js
+  dist\libs\monaco-editor\vs\basic-langu    3.26 KiB         1.34 KiB
+  ages\shell\shell.js
+  dist\libs\monaco-editor\vs\basic-langu    3.15 KiB         1.49 KiB
+  ages\m3\m3.js
+  dist\libs\monaco-editor\vs\basic-langu    3.10 KiB         1.39 KiB
+  ages\sophia\sophia.js
+  dist\libs\monaco-editor\vs\basic-langu    2.99 KiB         1.33 KiB
+  ages\go\go.js
+  dist\libs\monaco-editor\vs\basic-langu    2.92 KiB         1.27 KiB
+  ages\mips\mips.js
+  dist\libs\monaco-editor\vs\basic-langu    2.78 KiB         1.12 KiB
+  ages\lexon\lexon.js
+  dist\libs\monaco-editor\vs\basic-langu    2.76 KiB         1.24 KiB
+  ages\objective-c\objective-c.js
+  dist\libs\monaco-editor\vs\basic-langu    2.61 KiB         1.21 KiB
+  ages\graphql\graphql.js
+  dist\libs\monaco-editor\vs\basic-langu    2.47 KiB         1.12 KiB
+  ages\lua\lua.js
+  dist\libs\monaco-editor\vs\basic-langu    2.44 KiB         0.97 KiB
+  ages\xml\xml.js
+  dist\libs\monaco-editor\vs\basic-langu    2.40 KiB         1.11 KiB
+  ages\cameligo\cameligo.js
+  dist\libs\monaco-editor\vs\basic-langu    2.36 KiB         1.10 KiB
+  ages\pascaligo\pascaligo.js
+  dist\libs\monaco-editor\vs\basic-langu    2.24 KiB         0.87 KiB
+  ages\dockerfile\dockerfile.js
+  dist\libs\monaco-editor\vs\basic-langu    2.20 KiB         1.06 KiB
+  ages\bat\bat.js
+  dist\libs\monaco-editor\vs\basic-langu    2.18 KiB         1.02 KiB
+  ages\sb\sb.js
+  dist\libs\monaco-editor\vs\basic-langu    2.13 KiB         1.01 KiB
+  ages\scheme\scheme.js
+  dist\libs\monaco-editor\vs\basic-langu    1.78 KiB         0.73 KiB
+  ages\csp\csp.js
+  dist\static\js\chunk-3738f2d0.25d6f88e    1.54 KiB         0.78 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    1.47 KiB         0.74 KiB
+  ages\ini\ini.js
+  dist\static\js\chunk-e648d5fe.32fb7819    1.30 KiB         0.80 KiB
+  .js
+  dist\libs\monaco-editor\vs\basic-langu    1.23 KiB         0.53 KiB
+  ages\azcli\azcli.js
+  dist\static\js\chunk-2d0f012d.ddeb06bb    0.37 KiB         0.27 KiB
+  .js
+  dist\static\css\app.80f63ab6.css          263.89 KiB       40.68 KiB
+  dist\libs\monaco-editor\vs\editor\edit    68.14 KiB        12.45 KiB
+  or.main.css
+  dist\static\css\chunk-90a678b0.1b2d4c0    57.22 KiB        12.52 KiB
+  7.css
+  dist\static\css\chunk-180b3352.18af08c    51.00 KiB        9.34 KiB
+  5.css
+  dist\static\css\chunk-libs.ea078ece.cs    37.72 KiB        5.02 KiB
+  s
+  dist\static\css\chunk-53dbcb75.84f9840    26.10 KiB        4.87 KiB
+  9.css
+  dist\static\css\chunk-3b864f98.fbf9c18    12.95 KiB        2.78 KiB
+  9.css
+  dist\static\css\chunk-26bfd2b8.46fd70c    12.60 KiB        2.63 KiB
+  9.css
+  dist\static\css\chunk-bdf5026a.5a13183    11.84 KiB        2.52 KiB
+  a.css
+  dist\static\css\chunk-6539ec65.81bda16    10.91 KiB        2.59 KiB
+  7.css
+  dist\static\css\chunk-9fba521c.e797af9    5.40 KiB         0.97 KiB
+  6.css
+  dist\static\css\chunk-3738f2d0.17fbdb6    4.64 KiB         0.83 KiB
+  b.css
+  dist\static\css\chunk-c67e4ce2.eeed32d    2.69 KiB         0.59 KiB
+  8.css
+  dist\static\css\chunk-5af55aa4.e7a8f74    2.42 KiB         0.69 KiB
+  8.css
+  dist\static\css\chunk-9bd6d96a.bfc95a4    1.10 KiB         0.47 KiB
+  5.css
+  dist\static\css\chunk-807510f0.d1e0f92    1.08 KiB         0.48 KiB
+  6.css
+  dist\static\css\chunk-e648d5fe.bbc9fa9    0.73 KiB         0.29 KiB
+  5.css
+  dist\static\css\chunk-4ee1d872.cae5fd3    0.37 KiB         0.26 KiB
+  1.css
+  dist\static\css\chunk-dbcedd02.c648523    0.07 KiB         0.08 KiB
+  6.css
+
+  Images and other types of assets omitted.
+
+ DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html

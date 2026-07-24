@@ -1,0 +1,36 @@
+OpsHub 数据库、字典、角色与审批验收
+验收日期：2026-07-24
+
+[四个有效角色]
+1   系统管理员   admin       正常
+201 运维负责人   ops_lead    正常
+203 应用负责人   app_owner   正常
+202 普通成员     ops_member  正常
+
+[四种运维工单类型]
+1 发布工单 release    正常
+2 变更工单 change     正常
+3 巡检工单 inspection 正常
+4 故障工单 incident   正常
+
+[三套流程定义]
+ops_database_change    数据库变更申请  v1 激活
+ops_production_release 生产发布申请    v1 激活
+ops_server_access      服务器权限申请  v1 激活
+
+[审批闭环]
+流程定义：ops_production_release
+已完成流程实例：2
+历史任务：6
+运行流程实例：0
+运行任务：0
+
+[验收应用成员]
+OPS-ACCEPT admin          系统管理员/创建人
+OPS-ACCEPT ops_approver   运维负责人
+OPS-ACCEPT ops_app_owner  应用负责人
+OPS-ACCEPT ops_member     普通成员
+
+[数据边界]
+当前项目级权限仍主要依靠原有项目成员查询和菜单权限。
+尚未完成完整的后端对象级鉴权，因此仅适合可信内部团队，不作为开放式多租户平台。

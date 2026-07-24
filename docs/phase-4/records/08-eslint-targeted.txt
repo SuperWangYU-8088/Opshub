@@ -1,0 +1,260 @@
+
+E:\files\project\opshub\pmhub-boot\pmhub-ui\src\store\getters.js
+  16:17  error  Missing space before value for key 'topbarRouters'   key-spacing
+  17:17  error  Missing space before value for key 'defaultRoutes'   key-spacing
+  18:18  error  Missing space before value for key 'sidebarRouters'  key-spacing
+  18:58  error  Unexpected trailing comma                            comma-dangle
+
+E:\files\project\opshub\pmhub-boot\pmhub-ui\src\store\modules\user.js
+  58:39   error  Expected '===' and instead saw '=='  eqeqeq
+  58:42   error  Strings must use singlequote         quotes
+  58:79   error  Strings must use singlequote         quotes
+  58:149  error  Extra semicolon                      semi
+
+E:\files\project\opshub\pmhub-boot\pmhub-ui\src\views\pmhub-project\my-task\components\CreateTaskDialog.vue
+   36:13   warning  Attribute ":disabled" should go before "@change"                           vue/attributes-order
+   37:13   warning  Attribute "filterable" should go before "@change"                          vue/attributes-order
+   39:13   warning  Require self-closing on Vue.js custom components (<el-option>)             vue/html-self-closing
+   51:13   warning  Require self-closing on Vue.js custom components (<el-option>)             vue/html-self-closing
+   62:13   warning  Require self-closing on Vue.js custom components (<el-option>)             vue/html-self-closing
+   68:13   warning  Require self-closing on Vue.js custom components (<el-option>)             vue/html-self-closing
+   93:11   warning  Require self-closing on Vue.js custom components (<el-date-picker>)        vue/html-self-closing
+  102:11   warning  Require self-closing on Vue.js custom components (<el-date-picker>)        vue/html-self-closing
+  111:11   warning  Require self-closing on Vue.js custom components (<el-date-picker>)        vue/html-self-closing
+  126:82   warning  Attribute "v-if" should go before "@change"                                vue/attributes-order
+  131:73   error    Strings must use singlequote                                               quotes
+  132:33   error    Strings must use singlequote                                               quotes
+  133:27   error    Strings must use singlequote                                               quotes
+  136:9    error    Strings must use singlequote                                               quotes
+  142:21   error    Unexpected trailing comma                                                  comma-dangle
+  147:21   error    Unexpected trailing comma                                                  comma-dangle
+  152:21   error    Unexpected trailing comma                                                  comma-dangle
+  157:21   error    Unexpected trailing comma                                                  comma-dangle
+  162:21   error    Unexpected trailing comma                                                  comma-dangle
+  167:16   error    Strings must use singlequote                                               quotes
+  167:18   error    Unexpected trailing comma                                                  comma-dangle
+  172:21   error    Unexpected trailing comma                                                  comma-dangle
+  177:16   error    Strings must use singlequote                                               quotes
+  177:18   error    Unexpected trailing comma                                                  comma-dangle
+  178:6    error    Unexpected trailing comma                                                  comma-dangle
+  184:19   error    Strings must use singlequote                                               quotes
+  185:24   error    Strings must use singlequote                                               quotes
+  186:20   error    Strings must use singlequote                                               quotes
+  187:23   error    Strings must use singlequote                                               quotes
+  188:17   error    Strings must use singlequote                                               quotes
+  189:25   error    Strings must use singlequote                                               quotes
+  190:22   error    Strings must use singlequote                                               quotes
+  191:19   error    Strings must use singlequote                                               quotes
+  192:20   error    Strings must use singlequote                                               quotes
+  193:18   error    Strings must use singlequote                                               quotes
+  194:20   error    Strings must use singlequote                                               quotes
+  196:23   error    Strings must use singlequote                                               quotes
+  197:19   error    Strings must use singlequote                                               quotes
+  198:23   error    Strings must use singlequote                                               quotes
+  199:23   error    Strings must use singlequote                                               quotes
+  199:25   error    Unexpected trailing comma                                                  comma-dangle
+  203:18   error    Strings must use singlequote                                               quotes
+  204:18   error    Strings must use singlequote                                               quotes
+  205:22   error    Strings must use singlequote                                               quotes
+  205:35   error    Strings must use singlequote                                               quotes
+  205:44   error    Strings must use singlequote                                               quotes
+  205:53   error    Strings must use singlequote                                               quotes
+  205:62   error    Strings must use singlequote                                               quotes
+  205:71   error    Strings must use singlequote                                               quotes
+  205:80   error    Strings must use singlequote                                               quotes
+  205:89   error    Strings must use singlequote                                               quotes
+  205:97   error    Unexpected trailing comma                                                  comma-dangle
+  208:18   error    Strings must use singlequote                                               quotes
+  209:18   error    Strings must use singlequote                                               quotes
+  210:22   error    Strings must use singlequote                                               quotes
+  210:35   error    Strings must use singlequote                                               quotes
+  210:44   error    Strings must use singlequote                                               quotes
+  210:53   error    Strings must use singlequote                                               quotes
+  210:62   error    Strings must use singlequote                                               quotes
+  210:71   error    Strings must use singlequote                                               quotes
+  210:80   error    Strings must use singlequote                                               quotes
+  210:89   error    Strings must use singlequote                                               quotes
+  210:97   error    Unexpected trailing comma                                                  comma-dangle
+  213:18   error    Strings must use singlequote                                               quotes
+  214:18   error    Strings must use singlequote                                               quotes
+  215:22   error    Strings must use singlequote                                               quotes
+  215:35   error    Strings must use singlequote                                               quotes
+  215:44   error    Strings must use singlequote                                               quotes
+  215:53   error    Strings must use singlequote                                               quotes
+  215:62   error    Strings must use singlequote                                               quotes
+  215:71   error    Strings must use singlequote                                               quotes
+  215:79   error    Unexpected trailing comma                                                  comma-dangle
+  218:18   error    Strings must use singlequote                                               quotes
+  219:18   error    Strings must use singlequote                                               quotes
+  220:22   error    Strings must use singlequote                                               quotes
+  220:35   error    Strings must use singlequote                                               quotes
+  220:44   error    Strings must use singlequote                                               quotes
+  220:53   error    Strings must use singlequote                                               quotes
+  220:62   error    Strings must use singlequote                                               quotes
+  220:71   error    Strings must use singlequote                                               quotes
+  220:80   error    Strings must use singlequote                                               quotes
+  220:89   error    Strings must use singlequote                                               quotes
+  220:97   error    Unexpected trailing comma                                                  comma-dangle
+  221:10   error    Unexpected trailing comma                                                  comma-dangle
+  226:47   error    Strings must use singlequote                                               quotes
+  226:62   error    Strings must use singlequote                                               quotes
+  227:51   error    Strings must use singlequote                                               quotes
+  227:66   error    Strings must use singlequote                                               quotes
+  228:48   error    Strings must use singlequote                                               quotes
+  228:63   error    Strings must use singlequote                                               quotes
+  229:51   error    Strings must use singlequote                                               quotes
+  229:66   error    Strings must use singlequote                                               quotes
+  230:45   error    Strings must use singlequote                                               quotes
+  230:60   error    Strings must use singlequote                                               quotes
+  230:71   error    Unexpected trailing comma                                                  comma-dangle
+  233:34   error    Unexpected trailing comma                                                  comma-dangle
+  252:109  error    Strings must use singlequote                                               quotes
+  253:6    error    Unexpected trailing comma                                                  comma-dangle
+  257:18   error    Strings must use singlequote                                               quotes
+  274:55   error    Unexpected trailing comma                                                  comma-dangle
+  276:38   error    Strings must use singlequote                                               quotes
+  293:55   error    Unexpected trailing comma                                                  comma-dangle
+  295:38   error    Strings must use singlequote                                               quotes
+  306:18   error    Strings must use singlequote                                               quotes
+  310:18   error    Strings must use singlequote                                               quotes
+  326:15   error    Strings must use singlequote                                               quotes
+  329:30   error    Strings must use singlequote                                               quotes
+  330:38   error    Strings must use singlequote                                               quotes
+  345:36   error    Strings must use singlequote                                               quotes
+  345:90   error    Strings must use singlequote                                               quotes
+  346:50   error    Strings must use singlequote                                               quotes
+  346:56   error    Strings must use singlequote                                               quotes
+  347:78   error    Strings must use singlequote                                               quotes
+  348:78   error    Strings must use singlequote                                               quotes
+  353:36   error    Strings must use singlequote                                               quotes
+  354:32   error    Strings must use singlequote                                               quotes
+  355:36   error    Strings must use singlequote                                               quotes
+  356:36   error    Strings must use singlequote                                               quotes
+  357:6    error    Unexpected trailing comma                                                  comma-dangle
+  359:3    warning  The "mounted" property should be above the "methods" property on line 255  vue/order-in-components
+  359:15   error    Unexpected trailing comma                                                  comma-dangle
+
+E:\files\project\opshub\pmhub-boot\pmhub-ui\src\views\pmhub-project\my-task\index.vue
+    2:30  warning  Attribute "v-loading" should go before "class"                                   vue/attributes-order
+   14:13  warning  Attribute ":disabled" should go before "@change"                                 vue/attributes-order
+   15:13  warning  Attribute "filterable" should go before "@change"                                vue/attributes-order
+   17:13  warning  Require self-closing on Vue.js custom components (<el-option>)                   vue/html-self-closing
+   32:13  warning  Require self-closing on Vue.js custom components (<el-option>)                   vue/html-self-closing
+   49:13  warning  Require self-closing on Vue.js custom components (<el-option>)                   vue/html-self-closing
+   60:13  warning  Require self-closing on Vue.js custom components (<el-option>)                   vue/html-self-closing
+   66:13  warning  Require self-closing on Vue.js custom components (<el-option>)                   vue/html-self-closing
+   96:9   warning  Attribute "highlight-current-row" should go before "@row-dblclick"               vue/attributes-order
+   97:9   warning  Attribute ":row-style" should go before "@row-dblclick"                          vue/attributes-order
+  100:9   warning  Require self-closing on Vue.js custom components (<el-table-column>)             vue/html-self-closing
+  153:13  warning  Require self-closing on Vue.js custom components (<el-progress>)                 vue/html-self-closing
+  159:69  warning  Attribute "style" should go before "@click"                                      vue/attributes-order
+  173:9   warning  Require self-closing on Vue.js custom components (<el-pagination>)               vue/html-self-closing
+  189:7   warning  Attribute ':getTableData' must be hyphenated                                     vue/attribute-hyphenation
+  190:7   warning  Attribute ':projectOptions' must be hyphenated                                   vue/attribute-hyphenation
+  191:7   warning  Attribute ':taskPriorityOptions' must be hyphenated                              vue/attribute-hyphenation
+  192:7   warning  Attribute ':isProjectInfo' must be hyphenated                                    vue/attribute-hyphenation
+  193:7   warning  Attribute ':projectId' must be hyphenated                                        vue/attribute-hyphenation
+  217:7   warning  Attribute ':taskId' must be hyphenated                                           vue/attribute-hyphenation
+  218:7   warning  Attribute ':workFlowable' must be hyphenated                                     vue/attribute-hyphenation
+  219:7   warning  Attribute ':getTableData' must be hyphenated                                     vue/attribute-hyphenation
+  224:7   warning  Attribute ':taskId' must be hyphenated                                           vue/attribute-hyphenation
+  225:7   warning  Attribute ':workFlowable' must be hyphenated                                     vue/attribute-hyphenation
+  226:7   warning  Attribute ':getTableData' must be hyphenated                                     vue/attribute-hyphenation
+  233:31  error    Strings must use singlequote                                                     quotes
+  234:30  error    Strings must use singlequote                                                     quotes
+  235:27  error    Strings must use singlequote                                                     quotes
+  236:19  error    Strings must use singlequote                                                     quotes
+  237:47  error    Strings must use singlequote                                                     quotes
+  238:35  error    Strings must use singlequote                                                     quotes
+  239:56  error    Strings must use singlequote                                                     quotes
+  240:35  error    Strings must use singlequote                                                     quotes
+  241:26  error    Strings must use singlequote                                                     quotes
+  244:9   error    Strings must use singlequote                                                     quotes
+  255:21  error    Unexpected trailing comma                                                        comma-dangle
+  260:20  error    Unexpected trailing comma                                                        comma-dangle
+  261:6   error    Unexpected trailing comma                                                        comma-dangle
+  269:19  error    Strings must use singlequote                                                     quotes
+  272:19  error    Strings must use singlequote                                                     quotes
+  273:20  error    Strings must use singlequote                                                     quotes
+  276:32  error    Unexpected trailing comma                                                        comma-dangle
+  285:18  error    Strings must use singlequote                                                     quotes
+  286:27  error    Unexpected trailing comma                                                        comma-dangle
+  289:18  error    Strings must use singlequote                                                     quotes
+  290:19  error    Unexpected trailing comma                                                        comma-dangle
+  293:18  error    Strings must use singlequote                                                     quotes
+  294:19  error    Unexpected trailing comma                                                        comma-dangle
+  297:18  error    Strings must use singlequote                                                     quotes
+  298:19  error    Unexpected trailing comma                                                        comma-dangle
+  299:10  error    Unexpected trailing comma                                                        comma-dangle
+  304:18  error    Strings must use singlequote                                                     quotes
+  305:27  error    Unexpected trailing comma                                                        comma-dangle
+  308:18  error    Strings must use singlequote                                                     quotes
+  309:19  error    Unexpected trailing comma                                                        comma-dangle
+  312:18  error    Strings must use singlequote                                                     quotes
+  313:19  error    Unexpected trailing comma                                                        comma-dangle
+  316:18  error    Strings must use singlequote                                                     quotes
+  317:19  error    Unexpected trailing comma                                                        comma-dangle
+  320:18  error    Strings must use singlequote                                                     quotes
+  321:19  error    Unexpected trailing comma                                                        comma-dangle
+  322:10  error    Unexpected trailing comma                                                        comma-dangle
+  327:18  error    Strings must use singlequote                                                     quotes
+  328:19  error    Unexpected trailing comma                                                        comma-dangle
+  331:18  error    Strings must use singlequote                                                     quotes
+  332:19  error    Unexpected trailing comma                                                        comma-dangle
+  335:18  error    Strings must use singlequote                                                     quotes
+  336:19  error    Unexpected trailing comma                                                        comma-dangle
+  339:18  error    Strings must use singlequote                                                     quotes
+  340:19  error    Unexpected trailing comma                                                        comma-dangle
+  343:18  error    Strings must use singlequote                                                     quotes
+  344:19  error    Unexpected trailing comma                                                        comma-dangle
+  345:10  error    Unexpected trailing comma                                                        comma-dangle
+  353:20  error    Strings must use singlequote                                                     quotes
+  353:31  error    Strings must use singlequote                                                     quotes
+  353:42  error    Strings must use singlequote                                                     quotes
+  365:53  error    Strings must use singlequote                                                     quotes
+  366:43  error    Strings must use singlequote                                                     quotes
+  371:18  error    Strings must use singlequote                                                     quotes
+  376:15  error    Unexpected trailing comma                                                        comma-dangle
+  400:45  error    Strings must use singlequote                                                     quotes
+  403:47  error    Strings must use singlequote                                                     quotes
+  411:23  error    Unexpected trailing comma                                                        comma-dangle
+  422:34  error    Strings must use singlequote                                                     quotes
+  430:23  error    Strings must use singlequote                                                     quotes
+  430:54  error    Strings must use singlequote                                                     quotes
+  434:18  error    Strings must use singlequote                                                     quotes
+  434:20  error    Unexpected trailing comma                                                        comma-dangle
+  437:60  error    Strings must use singlequote                                                     quotes
+  439:21  error    Strings must use singlequote                                                     quotes
+  439:51  error    Strings must use singlequote                                                     quotes
+  456:51  error    Unexpected trailing comma                                                        comma-dangle
+  476:33  error    Strings must use singlequote                                                     quotes
+  476:93  error    There should be no space before '}'                                              object-curly-spacing
+  480:33  error    Unexpected trailing comma                                                        comma-dangle
+  488:34  error    Strings must use singlequote                                                     quotes
+  496:14  error    Strings must use singlequote                                                     quotes
+  499:14  error    Strings must use singlequote                                                     quotes
+  502:14  error    Strings must use singlequote                                                     quotes
+  513:50  error    Strings must use singlequote                                                     quotes
+  514:32  error    Strings must use singlequote                                                     quotes
+  524:50  error    Strings must use singlequote                                                     quotes
+  524:98  error    Strings must use singlequote                                                     quotes
+  525:32  error    Strings must use singlequote                                                     quotes
+  529:15  error    Strings must use singlequote                                                     quotes
+  534:26  error    Unexpected trailing comma                                                        comma-dangle
+  535:10  error    Unexpected trailing comma                                                        comma-dangle
+  545:43  error    Strings must use singlequote                                                     quotes
+  563:21  error    Strings must use singlequote                                                     quotes
+  563:63  error    Strings must use singlequote                                                     quotes
+  568:36  error    Strings must use singlequote                                                     quotes
+  574:29  error    Strings must use singlequote                                                     quotes
+  582:28  error    Strings must use singlequote                                                     quotes
+  588:32  error    Strings must use singlequote                                                     quotes
+  592:41  error    Strings must use singlequote                                                     quotes
+  594:6   error    Unexpected trailing comma                                                        comma-dangle
+  596:3   warning  The "mounted" property should be above the "methods" property on line 379        vue/order-in-components
+  601:7   error    Expected space or tab after '//' in comment                                      spaced-comment
+  611:3   warning  The "beforeDestroy" property should be above the "methods" property on line 379  vue/order-in-components
+  611:21  error    Unexpected trailing comma                                                        comma-dangle
+
+✖ 249 problems (211 errors, 38 warnings)
+  210 errors and 38 warnings potentially fixable with the `--fix` option.

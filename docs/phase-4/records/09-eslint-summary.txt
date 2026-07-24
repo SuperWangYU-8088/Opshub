@@ -1,0 +1,27 @@
+OpsHub 前端 ESLint 分层检查
+检查日期：2026-07-24
+
+[本轮新增的 6 个菜单包装页面]
+my-project/list.vue
+my-project/recycle.vue
+my-task/list.vue
+my-task/todo.vue
+my-task/created.vue
+my-task/finished.vue
+
+结果：0 errors, 0 warnings，退出码 0。
+
+[本轮修改但原本已存在的旧文件]
+store/getters.js
+store/modules/user.js
+my-task/components/CreateTaskDialog.vue
+my-task/index.vue
+
+结果：沿用原项目代码风格时触发历史 ESLint 基线，共 211 errors、38 warnings。
+主要是双引号、尾逗号、组件属性顺序和旧代码的 == 比较。
+生产构建成功；本轮没有用 --fix 对四个旧文件做大范围无关格式化。
+
+[判断]
+新增独立页面符合 ESLint。
+全量 ESLint 尚未清零，不能宣称全量通过。
+完整输出保存在 08-eslint-targeted.txt。

@@ -1,0 +1,39 @@
+OpsHub 服务器与 Docker Compose 健康检查
+验收时间：2026-07-24 09:12 CST
+服务器：192.168.5.15
+系统：Rocky Linux 9.8
+
+[生产入口 18080]
+opshub.service: active
+nginx.service: active
+http://127.0.0.1:18080/: 200
+/prod-api/druid/index.html: 404
+/prod-api/swagger-ui/index.html: 404
+/prod-api/v3/api-docs: 404
+
+[隔离 Compose 入口 18081]
+opshub-verify-mysql-1: healthy
+opshub-verify-redis-1: healthy
+opshub-verify-backend-1: healthy
+opshub-verify-web-1: healthy
+http://127.0.0.1:18081/: 200
+/prod-api/druid/index.html: 404
+/prod-api/swagger-ui/index.html: 404
+/prod-api/v3/api-docs: 404
+
+[端口]
+18080: 生产 Nginx
+18081: Compose Web
+5010: 生产 Java，仅监听 127.0.0.1
+13307: Compose MySQL，仅监听 127.0.0.1
+16381: Compose Redis，仅监听 127.0.0.1
+
+[软件版本]
+Docker 29.6.2
+Docker Compose v5.3.1
+宿主机 Nginx 1.20.1
+宿主机 OpenJDK 17.0.19
+Compose MySQL 8.0.32
+Compose Redis 6.2.22
+后端容器 eclipse-temurin:8-jre-jammy
+Web 容器 nginx:1.25-alpine

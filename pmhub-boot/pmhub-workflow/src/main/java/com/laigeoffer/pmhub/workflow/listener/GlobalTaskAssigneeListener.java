@@ -70,9 +70,13 @@ public class GlobalTaskAssigneeListener extends AbstractFlowableEngineEventListe
 
         TaskEntity taskEntity = (TaskEntity)event.getEntity();
         // 申请人id
-        String createUid = taskEntity.getVariable(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR).toString();
+        Object initiatorValue = taskEntity.getVariable(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR);
+        String createUid = ObjectUtil.isNull(initiatorValue) ? null : initiatorValue.toString();
         // 审批类型
-        String type = taskEntity.getVariable(ProcessUtils.APPROVAL_TYPE).toString();
+        Object approvalTypeValue = taskEntity.getVariable(ProcessUtils.APPROVAL_TYPE);
+        String type = ObjectUtil.isNull(approvalTypeValue) ? "OPS_CHANGE" : approvalTypeValue.toString();
+        Object detailUrlValue = taskEntity.getVariable(ProcessUtils.TASK_DETAIL_URL_KEY);
+        String detailUrl = ObjectUtil.isNull(detailUrlValue) ? "/workflow/process/own" : detailUrlValue.toString();
         // 处理人id
         String actinUid = taskEntity.getAssignee();
 
@@ -94,7 +98,7 @@ public class GlobalTaskAssigneeListener extends AbstractFlowableEngineEventListe
                 , taskEntity.getProcessDefinitionId()
                 , taskEntity.getProcessInstanceId()
                 , taskEntity.getId()
-                , taskEntity.getVariable(ProcessUtils.TASK_DETAIL_URL_KEY).toString()
+                , detailUrl
                 , null, type
         );
 

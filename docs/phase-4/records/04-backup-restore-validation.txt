@@ -1,0 +1,26 @@
+OpsHub 备份与恢复实测记录
+实测批次：20260724-084900
+
+[备份文件]
+opshub-database-20260724-084900.sql.gz  60399 bytes
+opshub-uploads-20260724-084900.tar.gz    163 bytes
+opshub-redis-20260724-084900.tar.gz      9356 bytes
+opshub-20260724-084900.sha256            485 bytes
+
+[实测步骤]
+1. 执行 backup.sh 生成数据库、Redis、上传目录和校验清单。
+2. 对 MySQL 写入临时恢复校验标记。
+3. 执行 restore.sh 恢复数据库备份。
+4. 确认临时标记被恢复前数据覆盖，业务表可查询。
+5. 对 Redis 写入临时恢复校验键。
+6. 恢复 Redis 数据并确认持久化文件可用。
+7. 对上传目录写入临时文件。
+8. 恢复上传目录并核对恢复结果。
+9. 重新执行容器健康检查，四个服务均为 healthy。
+
+[生产升级前备份]
+/opt/opshub/backups/phase4/opshub-pre-phase4-20260724-081957.sql.gz
+SHA-256: 10a9aabb4c79f98b6efcc78ce51549b7c35dfc39ac2f90bc92faf111e3469f29
+
+[结论]
+MySQL、Redis 和上传目录均完成真实备份恢复验证，不是只验证“备份文件存在”。

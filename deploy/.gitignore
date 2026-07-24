@@ -1,0 +1,6 @@
+.env
+artifacts/*
+!artifacts/.gitkeep
+backups/*
+!backups/.gitkeep
+.state/

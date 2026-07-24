@@ -1,0 +1,42 @@
+OpsHub 最终服务器验证
+验证日期：2026-07-24
+
+[生产 18080]
+admin          登录 PASS
+ops_approver   登录 PASS
+ops_app_owner  登录 PASS
+ops_member     登录 PASS
+首页 HTTP 200
+Druid HTTP 404
+Swagger HTTP 404
+API 文档 HTTP 404
+opshub.service active
+nginx.service active
+
+[隔离 Compose 18081]
+admin          登录 PASS
+ops_approver   登录 PASS
+ops_app_owner  登录 PASS
+ops_member     登录 PASS
+mysql healthy
+redis healthy
+backend healthy
+web healthy
+首页 HTTP 200
+Druid HTTP 404
+Swagger HTTP 404
+API 文档 HTTP 404
+
+[配置和脚本]
+docker compose config --quiet PASS
+11 个 Shell 脚本 bash -n PASS
+3 个 BPMN XML 解析 PASS
+4 个 PowerShell 脚本语法解析 PASS
+
+[数据库]
+四个有效角色 PASS
+四种工单类型 PASS
+三套激活流程 PASS
+生产发布历史实例 2
+生产发布历史任务 6
+运行任务 0

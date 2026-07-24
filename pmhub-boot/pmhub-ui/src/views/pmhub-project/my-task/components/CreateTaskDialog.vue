@@ -135,6 +135,7 @@ import SetTaskDialog from "./SetTaskDialog.vue"
 export default {
   name: "CreateTaskDialog",
   components: { SetTaskDialog },
+  dicts: ['ops_work_order_type'],
   props: {
     visible: {
       type: Boolean,
@@ -197,7 +198,7 @@ export default {
         definitionId: "", // 当前选择的流程 id
         deploymentId: "", // 当前选择的部署 id
       },
-      workOrderTypeOptions: [
+      workOrderTypeFallback: [
         {
           label: "发布工单",
           value: "release",
@@ -233,6 +234,20 @@ export default {
     }
   },
   computed: {
+    workOrderTypeOptions() {
+      const dictionary = this.dict && this.dict.type ? this.dict.type.ops_work_order_type : []
+      if (!dictionary || dictionary.length === 0) {
+        return this.workOrderTypeFallback
+      }
+      return dictionary.map((item) => {
+        const fallback = this.workOrderTypeFallback.find((option) => option.value === item.value)
+        return {
+          label: item.label,
+          value: item.value,
+          template: fallback ? fallback.template : []
+        }
+      })
+    },
     selectedWorkOrderTypeLabel() {
       return this.workOrderTypeOptions.find((item) => item.value === this.formData.workOrderType)?.label || "工单"
     },

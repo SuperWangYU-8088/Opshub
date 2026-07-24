@@ -244,6 +244,11 @@ export default {
   name: "MyTask",
   components: { CreateTaskDialog, SetTaskDialog, Start },
   props: {
+    // 菜单入口对应的预设筛选：all、todo、created、finished。
+    menuView: {
+      type: String,
+      default: 'all'
+    },
     // 是否是从项目详情进入到该页面
     isProjectInfo: {
       type: Boolean,
@@ -372,6 +377,16 @@ export default {
     }
   },
   methods: {
+    applyMenuViewFilter() {
+      const currentNickName = this.$store.getters.nickName
+      if (this.menuView === 'todo') {
+        this.searchData.executor = currentNickName
+      } else if (this.menuView === 'created') {
+        this.searchData.createdBy = currentNickName
+      } else if (this.menuView === 'finished') {
+        this.searchData.executeStatus = 2
+      }
+    },
     /* search-wrapper 模块 */
     handleSearch() {
       this.currentPage = 1
@@ -579,6 +594,7 @@ export default {
     },
   },
   mounted() {
+    this.applyMenuViewFilter()
     getProjectListApi().then((res) => {
       // 获取项目列表
       this.projectOptions = res.data

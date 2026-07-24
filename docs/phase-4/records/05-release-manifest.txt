@@ -1,0 +1,22 @@
+OpsHub 第四阶段服务器发布清单
+发布日期：2026-07-24
+
+[生产]
+访问地址：http://192.168.5.15:18080
+发布目录：/opt/opshub/releases/20260724-085001
+当前链接：/opt/opshub/current -> /opt/opshub/releases/20260724-085001
+后端文件：/opt/opshub/releases/20260724-085001/opshub.jar
+后端大小：130190360 bytes
+后端 SHA-256：f0de403d35e6b8d5646e712f893a4e8369c8c55999760f44f1181eef70b599d8
+
+[隔离容器验收]
+访问地址：http://192.168.5.15:18081
+部署目录：/opt/opshub-compose-phase4-20260724-083538/deploy
+项目名：opshub-verify
+后端镜像：opshub-backend:1.0.0-phase4
+Web 镜像：opshub-web:1.0.0-phase4
+
+[凭据]
+真实账号密码只保存在服务器 /root/opshub-credentials.txt。
+文件权限为 600。
+仓库、文档、截图和提交记录中不保存密码。
