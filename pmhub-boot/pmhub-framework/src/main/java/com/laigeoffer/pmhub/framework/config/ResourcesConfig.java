@@ -33,9 +33,13 @@ public class ResourcesConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        /** 本地文件上传路径 */
-        registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/**")
-                .addResourceLocations("file:" + PmhubConfig.getProfile() + "/");
+        // Protected project/task/template attachments are served only by authorized controllers.
+        registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/avatar/**")
+                .addResourceLocations("file:" + PmhubConfig.getAvatarPath() + "/");
+        registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/cover/**")
+                .addResourceLocations("file:" + PmhubConfig.getProjectCoverPath() + "/");
+        registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/upload/**")
+                .addResourceLocations("file:" + PmhubConfig.getUploadPath() + "/");
 
         /** swagger配置 */
         registry.addResourceHandler("/swagger-ui/**")

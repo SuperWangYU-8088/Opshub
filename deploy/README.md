@@ -32,6 +32,8 @@ cd E:\files\project\opshub
 .\deploy\scripts\build.ps1
 ```
 
+构建脚本要求 Node.js `16.x`。旧 Webpack 的 OpenSSL 兼容参数已经封装在 `npm run build:prod` 中，校验清单使用 Linux LF 行尾和相对路径。
+
 Linux：
 
 ```bash
@@ -75,7 +77,7 @@ docker compose --env-file .env logs --tail=200 backend
 ## 6. 健康检查
 
 ```bash
-./scripts/health-check.sh http://127.0.0.1:18081
+./scripts/health-check.sh
 ```
 
 Windows 远程检查：
@@ -84,7 +86,7 @@ Windows 远程检查：
 .\scripts\health-check.ps1 -BaseUrl 'http://192.168.5.15:18081'
 ```
 
-检查脚本同时验证 HTTP/HTTPS、TLS 安全响应头、首页 200 和 Druid、Swagger 404。
+检查脚本验证 HTTP `308`、HTTPS 业务页面、TLS 安全响应头、后端健康和 Druid、Swagger `404`。
 
 ## 7. 数据库升级
 
@@ -172,14 +174,17 @@ docker compose --env-file .env down
 - [升级与回滚](../docs/phase-4/08-升级与回滚手册.md)
 - [常见错误排查](../docs/phase-4/09-常见错误排查.md)
 - [第五阶段安全闭环总归档](../docs/phase-5/README.md)
+- [第六阶段生产安全与公开主页总归档](../docs/phase-6/README.md)
+- [主机 Nginx 与 HTTPS 部署](../docs/phase-6/03-生产配置与HTTPS部署.md)
 
 ## 14. 自动化验收
 
 ```bash
 ./tests/source-regression.sh
 
-export OPSHUB_BASE_URL=http://127.0.0.1:18081
+export OPSHUB_HTTP_URL=http://127.0.0.1:18081
 export OPSHUB_HTTPS_URL=https://127.0.0.1:18443
+export OPSHUB_BASE_URL=https://127.0.0.1:18443
 export OPSHUB_ACCEPTANCE_USERNAME=admin
 read -s -p '验收账号密码: ' OPSHUB_ACCEPTANCE_PASSWORD
 export OPSHUB_ACCEPTANCE_PASSWORD

@@ -107,11 +107,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
                 // 过滤请求
                 .authorizeRequests()
-                // 对于外部oa调用 单点登录 登录login 注册register 验证码captchaImage 允许匿名访问
-                .antMatchers("WW_verify_demRgYMCtoo6EQlR.txt","/WW_verify_BewKb7YjhLQkBDPD.txt","/oa/**","/sso/wx/**","/sso/oauth2/accessToken","/sso/oauth2/user", "/sso/oa/**","/login", "/register", "/captchaImage", "/websocket/**").permitAll()
-                // 静态资源，可匿名访问
-                .antMatchers(HttpMethod.GET, "/", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js", "/profile/**").permitAll()
-                .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
+                // OpsHub production surface only exposes login, registration and captcha anonymously.
+                .antMatchers("/login", "/register", "/captchaImage").permitAll()
+                // Avatars and application covers may be shown before authentication. Other uploads require login.
+                .antMatchers(HttpMethod.GET, "/", "/profile/avatar/**", "/profile/cover/**").permitAll()
+                .antMatchers("/swagger-ui.html", "/swagger-ui/**", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").denyAll()
                 // 除上面外的所有请求全部需要鉴权认证
                 .anyRequest().authenticated()
                 .and()

@@ -8,8 +8,9 @@ cd "$DEPLOY_DIR"
 set -a
 . ./.env
 set +a
-BASE_URL="${1:-${OPSHUB_BASE_URL:-http://127.0.0.1:${OPSHUB_HTTP_PORT:-18081}}}"
+HTTP_URL="${OPSHUB_HTTP_URL:-http://127.0.0.1:${OPSHUB_HTTP_PORT:-18081}}"
 HTTPS_URL="${OPSHUB_HTTPS_URL:-https://127.0.0.1:${OPSHUB_HTTPS_PORT:-18443}}"
+BASE_URL="${1:-${OPSHUB_BASE_URL:-$HTTPS_URL}}"
 
 docker compose --env-file .env ps
 
@@ -26,10 +27,11 @@ for service in mysql redis backend web; do
   [[ "$status" == "healthy" || "$status" == "running" ]] || { echo "服务异常：$service=$status" >&2; exit 1; }
 done
 
-test "$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/")" = "200"
-test "$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/captchaImage")" = "200"
-test "$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/druid/index.html")" = "404"
-test "$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/swagger-ui/index.html")" = "404"
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$HTTP_URL/")" = "308"
+test "$(curl -ksS -o /dev/null -w '%{http_code}' "$BASE_URL/")" = "200"
+test "$(curl -ksS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/captchaImage")" = "200"
+test "$(curl -ksS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/druid/index.html")" = "404"
+test "$(curl -ksS -o /dev/null -w '%{http_code}' "$BASE_URL/prod-api/swagger-ui/index.html")" = "404"
 test "$(curl -ksS -o /dev/null -w '%{http_code}' "$HTTPS_URL/")" = "200"
 curl -ksSI "$HTTPS_URL/" | grep -qi '^Strict-Transport-Security:'
 curl -ksSI "$HTTPS_URL/" | grep -qi '^Content-Security-Policy:'

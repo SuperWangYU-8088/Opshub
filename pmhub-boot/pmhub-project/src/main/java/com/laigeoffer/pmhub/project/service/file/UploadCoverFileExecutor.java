@@ -29,7 +29,7 @@ public class UploadCoverFileExecutor extends UploadAbstractExecutor {
     @Transactional(rollbackFor = Exception.class)
     public FileVO upload(LoginUser user, MultipartFile file, String id) throws Exception {
         log.info("封面上传的项目id:{}", id);
-        String coverPath = FileUploadUtils.uploadProjectFile(PmhubConfig.getProjectCoverPath(), file, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
+        String coverPath = FileUploadUtils.uploadProjectFile(PmhubConfig.getProjectCoverPath(), file, MimeTypeUtils.IMAGE_EXTENSION);
         if (StringUtils.isBlank(coverPath)) {
             throw new ServiceException("上传文件异常，请联系管理员");
         }

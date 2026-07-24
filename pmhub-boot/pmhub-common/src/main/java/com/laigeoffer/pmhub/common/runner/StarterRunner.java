@@ -3,6 +3,7 @@ package com.laigeoffer.pmhub.common.runner;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.log.LogFactory;
+import com.laigeoffer.pmhub.common.utils.StringUtils;
 import com.laigeoffer.pmhub.common.utils.WxBotUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -26,7 +27,7 @@ public class StarterRunner implements CommandLineRunner {
         LogFactory.get().info("启动完成，发送企微机器人通知");
         String message = String.format("PmHub系统【%s】分支服务已于： %s 启动完成！",activeStr, DateUtil.now());
         // 屏蔽local
-        if (!"local".equals(activeStr)){
+        if (!"local".equals(activeStr) && StringUtils.isNotBlank(robert_url)){
             WxBotUtils.sendMessage(message,robert_url);
         }
         LogFactory.get().info(message);

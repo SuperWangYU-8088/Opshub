@@ -46,6 +46,19 @@ export const constantRoutes = [
     component: () => import("@/views/login"),
     hidden: true,
   },
+  {
+    path: "/",
+    component: () => import("@/views/welcome"),
+    name: "Welcome",
+    hidden: true,
+    meta: { title: "OpsHub" },
+  },
+  {
+    path: "/welcome",
+    component: () => import("@/views/welcome"),
+    hidden: true,
+    meta: { title: "OpsHub" },
+  },
   // {
   //   path: '/register',
   //   component: () => import('@/views/register'),
@@ -62,12 +75,12 @@ export const constantRoutes = [
     hidden: true,
   },
   {
-    path: "",
+    path: "/workspace",
     component: Layout,
-    redirect: "index",
+    redirect: "/index",
     children: [
       {
-        path: "index",
+        path: "/index",
         component: () => import("@/views/dashboard/index"),
         name: "Index",
         meta: { title: "运维工作台", icon: "dashboard", affix: true },

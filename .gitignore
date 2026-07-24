@@ -48,6 +48,7 @@ nbdist/
 .DS_store
 */.DS_store
 application-prod.yml
+!pmhub-boot/pmhub-admin/src/main/resources/application-prod.yml
 
 # Runtime data
 runtime/

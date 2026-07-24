@@ -13,7 +13,7 @@
 
  Date: 05/03/2024 14:39:47
 */
-CREATE DATABASE  `opshub` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS `opshub` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -71,7 +71,7 @@ CREATE TABLE `ACT_GE_PROPERTY`  (
 -- Records of ACT_GE_PROPERTY
 -- ----------------------------
 BEGIN;
-INSERT INTO `ACT_GE_PROPERTY` (`NAME_`, `VALUE_`, `REV_`) VALUES ('batch.schema.version', '127.0.0.1', 1), ('cfg.execution-related-entities-count', 'true', 1), ('cfg.task-related-entities-count', 'true', 1), ('common.schema.version', '127.0.0.1', 1), ('entitylink.schema.version', '127.0.0.1', 1), ('eventsubscription.schema.version', '127.0.0.1', 1), ('identitylink.schema.version', '127.0.0.1', 1), ('job.schema.version', '127.0.0.1', 1), ('next.dbid', '1', 1), ('schema.history', 'create(127.0.0.1)', 1), ('schema.version', '127.0.0.1', 1), ('task.schema.version', '127.0.0.1', 1), ('variable.schema.version', '127.0.0.1', 1);
+INSERT INTO `ACT_GE_PROPERTY` (`NAME_`, `VALUE_`, `REV_`) VALUES ('batch.schema.version', '6.7.2.0', 1), ('cfg.execution-related-entities-count', 'true', 1), ('cfg.task-related-entities-count', 'true', 1), ('common.schema.version', '6.7.2.0', 1), ('entitylink.schema.version', '6.7.2.0', 1), ('eventsubscription.schema.version', '6.7.2.0', 1), ('identitylink.schema.version', '6.7.2.0', 1), ('job.schema.version', '6.7.2.0', 1), ('next.dbid', '1', 1), ('schema.history', 'create(6.7.2.0)', 1), ('schema.version', '6.7.2.0', 1), ('task.schema.version', '6.7.2.0', 1), ('variable.schema.version', '6.7.2.0', 1);
 COMMIT;
 
 -- ----------------------------
@@ -397,7 +397,7 @@ CREATE TABLE `ACT_ID_PROPERTY`  (
 -- Records of ACT_ID_PROPERTY
 -- ----------------------------
 BEGIN;
-INSERT INTO `ACT_ID_PROPERTY` (`NAME_`, `VALUE_`, `REV_`) VALUES ('schema.version', '127.0.0.1', 1);
+INSERT INTO `ACT_ID_PROPERTY` (`NAME_`, `VALUE_`, `REV_`) VALUES ('schema.version', '6.7.2.0', 1);
 COMMIT;
 
 -- ----------------------------

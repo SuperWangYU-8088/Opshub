@@ -75,6 +75,41 @@ class ApplicationAccessServiceTest {
         }
     }
 
+    @Test
+    void assignedOperatorCanStartExecution() {
+        ProjectTask task = task("TASK-1", "APP-1", "creator");
+        task.setUserId(200L);
+        when(taskMapper.selectById("TASK-1")).thenReturn(task);
+        try (MockedStatic<SecurityUtils> security = security(200L, "operator")) {
+            assertDoesNotThrow(() -> accessService.requireTaskTransition("TASK-1", "EXECUTING"));
+        }
+    }
+
+    @Test
+    void creatorCannotExecuteWorkAssignedToAnotherUser() {
+        ProjectTask task = task("TASK-1", "APP-1", "creator");
+        task.setUserId(300L);
+        when(taskMapper.selectById("TASK-1")).thenReturn(task);
+        try (MockedStatic<SecurityUtils> security = security(200L, "creator")) {
+            assertThrows(ServiceException.class,
+                    () -> accessService.requireTaskTransition("TASK-1", "EXECUTING"));
+        }
+    }
+
+    @Test
+    void applicationOwnerCanCloseWorkOrder() {
+        ProjectTask task = task("TASK-1", "APP-1", "creator");
+        when(taskMapper.selectById("TASK-1")).thenReturn(task);
+        Project project = new Project();
+        project.setId("APP-1");
+        project.setUserId(200L);
+        project.setDeleted(0);
+        when(projectMapper.selectById("APP-1")).thenReturn(project);
+        try (MockedStatic<SecurityUtils> security = security(200L, "owner")) {
+            assertDoesNotThrow(() -> accessService.requireTaskTransition("TASK-1", "CLOSED"));
+        }
+    }
+
     private ProjectTask task(String id, String projectId, String creator) {
         ProjectTask task = new ProjectTask();
         task.setId(id);

@@ -34,7 +34,9 @@ try {
     $ErrorActionPreference = $PreviousErrorActionPreference
     if ($NpmCiExitCode -ne 0) { throw "Frontend dependency installation failed" }
     if ($NpmBuildExitCode -ne 0) { throw "Frontend production build failed" }
-} finally { Pop-Location }
+} finally {
+    Pop-Location
+}
 
 New-Item -ItemType Directory -Force -Path $ArtifactDir | Out-Null
 $WebTarget = Join-Path $ArtifactDir "web"
@@ -51,9 +53,11 @@ Copy-Item -Path (Join-Path $RootDir "pmhub-boot\pmhub-ui\dist\*") -Destination $
 
 $JarHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $ArtifactDir "opshub.jar")).Hash.ToLowerInvariant()
 $IndexHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $WebTarget "index.html")).Hash.ToLowerInvariant()
-@(
-    "$JarHash  opshub.jar"
-    "$IndexHash  web/index.html"
-) | Set-Content -LiteralPath (Join-Path $ArtifactDir "SHA256SUMS") -Encoding Ascii
+$ChecksumContent = "$JarHash  opshub.jar`n$IndexHash  web/index.html`n"
+[IO.File]::WriteAllText(
+    (Join-Path $ArtifactDir "SHA256SUMS"),
+    $ChecksumContent,
+    [Text.Encoding]::ASCII
+)
 
 Write-Host "Build completed: $ArtifactDir"

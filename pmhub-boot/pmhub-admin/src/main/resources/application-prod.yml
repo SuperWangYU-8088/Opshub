@@ -1,0 +1,80 @@
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    druid:
+      master:
+        url: jdbc:mysql://${DB_HOST}:${DB_PORT:3306}/${DB_NAME:opshub}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8
+        username: ${DB_USERNAME}
+        password: ${DB_PASSWORD}
+      slave:
+        enabled: false
+        url:
+        username:
+        password:
+      initialSize: 5
+      minIdle: 5
+      maxActive: 20
+      maxWait: 60000
+      timeBetweenEvictionRunsMillis: 60000
+      minEvictableIdleTimeMillis: 300000
+      maxEvictableIdleTimeMillis: 900000
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      webStatFilter:
+        enabled: false
+      statViewServlet:
+        enabled: false
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 3000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: false
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT:6379}
+    database: ${REDIS_DATABASE:0}
+    password: ${REDIS_PASSWORD}
+    timeout: 10s
+    lettuce:
+      pool:
+        min-idle: 0
+        max-idle: 8
+        max-active: 8
+        max-wait: -1ms
+
+pmhub:
+  profile: ${OPSHUB_UPLOAD_PATH:/data/uploadPath}
+  workWx:
+    robert-url: ${WORKWX_ROBOT_URL:}
+    host: ${WORKWX_HOST:}
+    corpid: ${WORKWX_CORP_ID:}
+    corpsecret: ${WORKWX_CORP_SECRET:}
+    addressSecret: ${WORKWX_ADDRESS_SECRET:}
+    agentid: ${WORKWX_AGENT_ID:0}
+    aeskey: ${WORKWX_AES_KEY:}
+    path:
+  oa:
+    host: ${OA_HOST:}
+    path2: /stage-api
+    clientId: ${OA_CLIENT_ID:}
+    clientSecret: ${OA_CLIENT_SECRET:}
+    path: ${OA_PATH:}
+    appId: ${OA_APP_ID:}
+    code: ${OA_CODE:}
+  secrecy:
+    privateKey: ${OPSHUB_PRIVATE_KEY:}
+    publicKey: ${OPSHUB_PUBLIC_KEY:}
+
+logging:
+  level:
+    com.laigeoffer.pmhub: info
+    org.springframework: warn
+  file:
+    path: ${OPSHUB_LOG_PATH:/data/logs}

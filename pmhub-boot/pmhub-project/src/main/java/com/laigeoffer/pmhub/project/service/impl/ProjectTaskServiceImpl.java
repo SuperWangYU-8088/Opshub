@@ -56,6 +56,9 @@ import static com.laigeoffer.pmhub.oa.utils.wx.MessageUtils.*;
  */
 @Service
 public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, ProjectTask> implements ProjectTaskService {
+
+    private static final List<String> WORK_ORDER_TYPES = Arrays.asList("release", "change", "inspection", "incident");
+    private static final List<String> RISK_LEVELS = Arrays.asList("low", "medium", "high", "critical");
     @Autowired
     private ProjectTaskMapper projectTaskMapper;
     @Autowired
@@ -254,6 +257,7 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String add(TaskReqVO taskReqVO) {
+        validateOpsFields(taskReqVO);
         if (ProjectStatusEnum.PAUSE.getStatus().equals(projectTaskMapper.queryProjectStatus(taskReqVO.getProjectId()))) {
             throw new ServiceException("归属项目已暂停，无法新增任务");
         }
@@ -323,15 +327,12 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
     @Transactional(rollbackFor = Exception.class)
     public void edit(TaskReqVO taskReqVO) {
         ProjectTask oldObj = projectTaskMapper.selectById(taskReqVO.getTaskId());
-        if (taskReqVO.getPlannedStartTime() != null && taskReqVO.getPlannedEndTime() != null
-                && taskReqVO.getPlannedEndTime().before(taskReqVO.getPlannedStartTime())) {
-            throw new ServiceException("计划结束时间不能早于计划开始时间");
+        if (oldObj == null || Objects.equals(oldObj.getDeleted(), 1)) {
+            throw new ServiceException("运维工单不存在");
         }
+        validateOpsFields(taskReqVO);
         if (ProjectStatusEnum.PAUSE.getStatus().equals(projectTaskMapper.queryProjectStatus(oldObj.getProjectId()))) {
             throw new ServiceException("归属项目已暂停，无法操作任务");
-        }
-        if (ProjectStatusEnum.PAUSE.getStatus().equals(projectTaskMapper.queryProjectStatus(taskReqVO.getProjectId()))) {
-            throw new ServiceException("该任务不能切换到已暂停的项目");
         }
         if ((taskReqVO.getStatus() != null && !Objects.equals(oldObj.getStatus(), taskReqVO.getStatus()))
                 || (taskReqVO.getExecuteStatus() != null && !Objects.equals(oldObj.getExecuteStatus(), taskReqVO.getExecuteStatus()))) {
@@ -340,7 +341,12 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
         ProjectTask projectTask = new ProjectTask();
         BeanUtils.copyProperties(taskReqVO, projectTask);
         projectTask.setId(taskReqVO.getTaskId());
-        projectTask.setProjectId(taskReqVO.getProjectId());
+        projectTask.setProjectId(oldObj.getProjectId());
+        projectTask.setWorkOrderNo(null);
+        projectTask.setOpsStatus(null);
+        projectTask.setCreatedBy(null);
+        projectTask.setStatus(null);
+        projectTask.setExecuteStatus(null);
         projectTask.setUpdatedTime(new Date());
         projectTaskMapper.updateById(projectTask);
 
@@ -468,6 +474,21 @@ public class ProjectTaskServiceImpl extends ServiceImpl<ProjectTaskMapper, Proje
         task.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(task.getStatus()));
         task.setExecuteStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(task.getExecuteStatus()));
         task.setOpsStatusName(OpsWorkOrderStatusEnum.getLabelByStatus(task.getOpsStatus()));
+    }
+
+    private void validateOpsFields(TaskReqVO taskReqVO) {
+        if (StringUtils.isNotBlank(taskReqVO.getWorkOrderType())
+                && !WORK_ORDER_TYPES.contains(taskReqVO.getWorkOrderType())) {
+            throw new ServiceException("工单类型不合法");
+        }
+        if (StringUtils.isNotBlank(taskReqVO.getRiskLevel())
+                && !RISK_LEVELS.contains(taskReqVO.getRiskLevel())) {
+            throw new ServiceException("风险等级不合法");
+        }
+        if (taskReqVO.getPlannedStartTime() != null && taskReqVO.getPlannedEndTime() != null
+                && taskReqVO.getPlannedEndTime().before(taskReqVO.getPlannedStartTime())) {
+            throw new ServiceException("计划结束时间不能早于计划开始时间");
+        }
     }
 
     private String normalizeOpsStatus(ProjectTask task) {

@@ -1,6 +1,6 @@
 # OpsHub
 
-OpsHub 是面向中小团队的运维协作与变更管理平台。当前版本专注于应用、运维工单、变更审批、执行验证、附件和审计记录，生产主线使用 `pmhub-boot` 单体版。
+OpsHub 是面向中小团队的运维协作与变更管理平台。当前版本专注于应用、运维工单、变更审批、执行验证、附件和审计记录，生产主线使用 `pmhub-boot` 单体版。系统同时提供登录前公开主页和登录后运维工作台，不再只是一个后台管理界面。
 
 ## 当前业务闭环
 
@@ -31,6 +31,8 @@ OpsHub 是面向中小团队的运维协作与变更管理平台。当前版本�
 | 账号 | 登录、角色授权、当前账号修改密码 |
 | 审计 | 应用动态、工单处理记录、登录日志和操作日志 |
 | 交付 | Docker Compose、HTTP/HTTPS、备份恢复、升级回滚和自动化验收 |
+| 公开门户 | `/welcome` 产品主页、登录入口、真实闭环说明和手机布局 |
+| 生产安全 | 独立 prod 配置、附件直链封禁、密码策略、会话失效和安全响应头 |
 
 ## 状态机
 
@@ -68,12 +70,13 @@ OpsHub 面向可信内部团队，不是多租户 SaaS。部署到公网前仍�
 
 ```mermaid
 flowchart LR
-    USER[浏览器] -->|HTTP 18081 / HTTPS 18443| WEB[Nginx]
+    USER[浏览器] -->|HTTP 或 HTTPS| WEB[Nginx]
+    WEB -->|静态页面| UI[OpsHub Web]
     WEB -->|/prod-api| API[OpsHub 单体后端]
     API --> DB[(MySQL 8)]
     API --> CACHE[(Redis 6)]
-    API --> FILES[(附件卷)]
-    API --> LOGS[(日志卷)]
+    API --> FILES[(附件存储)]
+    API --> LOGS[(日志存储)]
 ```
 
 MySQL 和 Redis 只绑定宿主机回环地址，后端端口不暴露到宿主机，统一由 Nginx 提供入口。
@@ -130,6 +133,8 @@ Set-Location E:\files\project\opshub\pmhub-boot\pmhub-ui
 & "$nodeHome\npm.cmd" audit --omit=dev
 ```
 
+生产构建命令已经封装旧 Webpack 所需的 OpenSSL 兼容参数，不要改用全局 Node.js 24，也不要把兼容参数写进 `NODE_OPTIONS`。
+
 仓库中的 Node.js 16 离线包：
 
 ```text
@@ -142,12 +147,10 @@ packages/frontend/node-v16.20.2-win-x64.zip
 $maven = 'D:\software\01environment\maven\apache-maven-3.6.3\bin\mvn.cmd'
 Set-Location E:\files\project\opshub\pmhub-boot
 
-& $maven -pl pmhub-admin -am `
-  '-Dtest=ApplicationAccessServiceTest,OpsWorkOrderStateMachineTest' `
-  '-Dsurefire.failIfNoSpecifiedTests=false' test
-
-& $maven -DskipTests clean package
+& $maven clean package '-DskipTests=false'
 ```
+
+当前确定性测试覆盖对象级鉴权、工单状态机和密码策略，结果为 14 项、失败 0、错误 0、跳过 1。
 
 ### 生成部署产物
 
@@ -188,6 +191,21 @@ docker compose --env-file .env config --quiet
 - HTTPS：`https://服务器地址:18443`
 
 首次启动会生成自签名证书。正式环境应把 `deploy/tls/opshub.crt` 和 `deploy/tls/opshub.key` 替换为受信任证书，私钥权限设为 `600`，证书和私钥不会进入仓库。
+
+Compose 入口的 HTTP 只负责返回 `308` 跳转，业务健康检查在 HTTPS 上执行。
+
+## 当前正式环境
+
+第六阶段已经部署到 `192.168.5.15`：
+
+- HTTP：`http://192.168.5.15:18080`
+- HTTPS：`https://192.168.5.15/`
+- 公开主页：`/welcome`
+- 登录页：`/login`
+- 当前发布：`/opt/opshub/releases/20260724-135742-phase6.2`
+- 生产备份：`/opt/opshub/backups/phase6-20260724-132455`
+
+当前 HTTPS 使用带 IP SAN 的自签名证书。由于证书尚未被客户端默认信任，`18080` 暂时保留正常访问，不强制跳转到 `443`；获得域名或内部 CA 证书后再启用正式强制 HTTPS。
 
 ## 数据库升级
 
@@ -236,8 +254,9 @@ RESTORE_CONFIRM=YES ./scripts/restore.sh \
 部署验收：
 
 ```bash
-export OPSHUB_BASE_URL=http://127.0.0.1:18081
+export OPSHUB_HTTP_URL=http://127.0.0.1:18081
 export OPSHUB_HTTPS_URL=https://127.0.0.1:18443
+export OPSHUB_BASE_URL=https://127.0.0.1:18443
 export OPSHUB_ACCEPTANCE_USERNAME=admin
 read -s -p '验收账号密码: ' OPSHUB_ACCEPTANCE_PASSWORD
 export OPSHUB_ACCEPTANCE_PASSWORD
@@ -255,6 +274,10 @@ unset OPSHUB_ACCEPTANCE_PASSWORD
 - CORS 只允许 `.env` 中明确列出的来源。
 - Nginx 设置 HSTS、CSP、`nosniff`、同源框架和 Referrer Policy。
 - Swagger、Druid 和 API 文档入口由生产 Nginx 返回 `404`。
+- `/profile/**` 不再匿名映射项目和工单附件，下载必须经过对象级鉴权。
+- HTML/HTM 不在上传白名单中，文件重命名会校验规范化路径。
+- 修改密码由后端执行强度校验，成功后注销该用户所有会话。
+- 正式后端固定使用 `prod` Profile，Flowable 不自动修改生产表结构。
 - MySQL、Redis、附件和日志均使用持久卷。
 - `docker compose down -v` 会删除数据卷，生产环境禁止执行。
 
@@ -265,10 +288,18 @@ unset OPSHUB_ACCEPTANCE_PASSWORD
 - `axios 1.18.1`
 - `js-cookie 3.0.8`
 - `jspdf 4.2.1`
+- 已删除用于保存可逆登录密码的 `jsencrypt`
 
 生产依赖审计已清除高危和严重项。Vue 2、ECharts 4 和 Quill 1 仍有中低风险公告，涉及框架级升级，后续应独立立项并做完整页面回归，不能使用强制审计修复直接覆盖锁文件。
 
 ## 文档
+
+- [第六阶段生产安全与公开主页总归档](docs/phase-6/README.md)
+- [第六阶段安全加固与代码说明](docs/phase-6/01-安全加固与代码说明.md)
+- [第六阶段生产配置与 HTTPS 部署](docs/phase-6/03-生产配置与HTTPS部署.md)
+- [第六阶段备份恢复与回滚](docs/phase-6/04-备份恢复与回滚.md)
+- [第六阶段完整命令执行记录](docs/phase-6/06-完整命令执行记录.md)
+- [第六阶段常见错误排查](docs/phase-6/07-常见错误排查.md)
 
 - [第五阶段总归档](docs/phase-5/README.md)
 - [安全与对象级鉴权](docs/phase-5/01-安全入口与对象级鉴权.md)

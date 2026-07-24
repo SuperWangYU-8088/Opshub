@@ -194,6 +194,18 @@ public class TokenService {
         });
     }
 
+    /**
+     * Invalidates every active session owned by a user.
+     */
+    public void deleteUserTokens(Long userId) {
+        Map<String, Object> tokensMap = redisCache.getCacheKv(CacheConstants.LOGIN_TOKEN_KEY + "*");
+        tokensMap.forEach((key, value) -> {
+            if (value instanceof LoginUser && Objects.equals(((LoginUser) value).getUserId(), userId)) {
+                redisCache.deleteObject(key);
+            }
+        });
+    }
+
 
     /**
      * 设置用户代理信息

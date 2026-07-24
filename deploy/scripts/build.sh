@@ -39,5 +39,8 @@ find "$web_target" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 cp "$ROOT_DIR/pmhub-boot/pmhub-admin/target/pmhub-admin.jar" "$ARTIFACT_DIR/opshub.jar"
 cp -R "$ROOT_DIR/pmhub-boot/pmhub-ui/dist/." "$ARTIFACT_DIR/web/"
 
-sha256sum "$ARTIFACT_DIR/opshub.jar" "$ARTIFACT_DIR/web/index.html" > "$ARTIFACT_DIR/SHA256SUMS"
+(
+  cd "$ARTIFACT_DIR"
+  sha256sum opshub.jar web/index.html > SHA256SUMS
+)
 echo "构建完成：$ARTIFACT_DIR"

@@ -59,11 +59,22 @@ else
   exit 1
 fi
 
+TEMP_DATABASE="${MYSQL_DATABASE}_restore_$(date +%H%M%S)"
+restore_failed() {
+  docker compose --env-file .env exec -T mysql \
+    mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$TEMP_DATABASE\`;" >/dev/null 2>&1 || true
+  docker compose --env-file .env up -d redis web >/dev/null || true
+  echo "恢复失败，后端保持停止。请检查数据库后手动启动 backend。" >&2
+}
+
 if [[ "${SKIP_PRE_RESTORE_BACKUP:-NO}" != "YES" ]]; then
-  "$SCRIPT_DIR/backup.sh"
+  OPSHUB_BACKUP_LEAVE_BACKEND_STOPPED=YES "$SCRIPT_DIR/backup.sh"
+  trap restore_failed ERR INT TERM
+else
+  docker compose --env-file .env stop backend >/dev/null
+  trap restore_failed ERR INT TERM
 fi
 
-TEMP_DATABASE="${MYSQL_DATABASE}_restore_$(date +%H%M%S)"
 docker compose --env-file .env exec -T mysql \
   mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$TEMP_DATABASE\`; CREATE DATABASE \`$TEMP_DATABASE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 gunzip -c "$DATABASE_BACKUP" | docker compose --env-file .env exec -T mysql \
@@ -71,14 +82,6 @@ gunzip -c "$DATABASE_BACKUP" | docker compose --env-file .env exec -T mysql \
 TABLE_COUNT="$(docker compose --env-file .env exec -T mysql mysql -N -uroot -p"$MYSQL_ROOT_PASSWORD" \
   -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$TEMP_DATABASE';")"
 [[ "$TABLE_COUNT" -gt 0 ]] || { echo "临时数据库验证失败：没有数据表。" >&2; exit 1; }
-
-restore_failed() {
-  docker compose --env-file .env exec -T mysql \
-    mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$TEMP_DATABASE\`;" >/dev/null 2>&1 || true
-  docker compose --env-file .env up -d redis web >/dev/null || true
-  echo "恢复失败，后端保持停止。请检查数据库后手动启动 backend。" >&2
-}
-trap restore_failed ERR INT TERM
 
 docker compose --env-file .env stop backend redis >/dev/null
 docker compose --env-file .env exec -T mysql \

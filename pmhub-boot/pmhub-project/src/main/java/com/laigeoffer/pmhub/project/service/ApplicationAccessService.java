@@ -3,6 +3,7 @@ package com.laigeoffer.pmhub.project.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.laigeoffer.pmhub.common.constant.HttpStatus;
 import com.laigeoffer.pmhub.common.core.domain.entity.SysRole;
+import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.SecurityUtils;
 import com.laigeoffer.pmhub.project.domain.Project;
@@ -85,7 +86,44 @@ public class ApplicationAccessService {
     }
 
     public ProjectTask requireTaskManage(String taskId) {
-        return requireTaskRead(taskId);
+        return requireTaskEdit(taskId);
+    }
+
+    public ProjectTask requireTaskEdit(String taskId) {
+        ProjectTask task = requireTask(taskId);
+        Project project = requireProject(task.getProjectId());
+        Long userId = currentUserId();
+        if (canAccessAll()
+                || Objects.equals(project.getUserId(), userId)
+                || (hasRole(ROLE_APP_OWNER) && isProjectMember(task.getProjectId(), userId))
+                || Objects.equals(task.getCreatedBy(), SecurityUtils.getUsername())) {
+            return task;
+        }
+        throw forbidden();
+    }
+
+    public ProjectTask requireTaskExecute(String taskId) {
+        ProjectTask task = requireTask(taskId);
+        if (canAccessAll()
+                || Objects.equals(task.getUserId(), currentUserId())
+                || (task.getUserId() == null && Objects.equals(task.getCreatedBy(), SecurityUtils.getUsername()))) {
+            return task;
+        }
+        throw forbidden();
+    }
+
+    public ProjectTask requireTaskTransition(String taskId, String targetStatus) {
+        ProjectTask task = requireTask(taskId);
+        OpsWorkOrderStatusEnum target = OpsWorkOrderStatusEnum.fromStatus(targetStatus);
+        if (target == null) {
+            throw new ServiceException("工单目标状态不合法", HttpStatus.BAD_REQUEST);
+        }
+        if (target == OpsWorkOrderStatusEnum.CLOSED
+                || (target == OpsWorkOrderStatusEnum.ROLLBACK_REQUIRED
+                && OpsWorkOrderStatusEnum.PENDING_VERIFY.getStatus().equals(task.getOpsStatus()))) {
+            return requireTaskVerify(taskId);
+        }
+        return requireTaskExecute(taskId);
     }
 
     public ProjectTask requireTaskDelete(String taskId) {
@@ -136,7 +174,7 @@ public class ApplicationAccessService {
     }
 
     public void requireTaskChildCreate(String parentTaskId, String projectId) {
-        ProjectTask parent = requireTaskManage(parentTaskId);
+        ProjectTask parent = requireTaskEdit(parentTaskId);
         if (!Objects.equals(parent.getProjectId(), projectId)) {
             throw new ServiceException("执行步骤必须属于父工单所在应用", HttpStatus.BAD_REQUEST);
         }

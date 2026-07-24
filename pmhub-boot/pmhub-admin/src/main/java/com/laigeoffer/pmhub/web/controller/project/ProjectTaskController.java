@@ -2,7 +2,6 @@ package com.laigeoffer.pmhub.web.controller.project;
 
 import com.laigeoffer.pmhub.common.core.domain.AjaxResult;
 import com.laigeoffer.pmhub.common.enums.ProjectStatusEnum;
-import com.laigeoffer.pmhub.common.enums.OpsWorkOrderStatusEnum;
 import com.laigeoffer.pmhub.common.exception.ServiceException;
 import com.laigeoffer.pmhub.common.utils.poi.ExcelUtil;
 import com.laigeoffer.pmhub.project.domain.vo.project.task.*;
@@ -171,8 +170,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:edit')")
     @PostMapping("/task/edit")
     public AjaxResult edit(@RequestBody TaskReqVO taskReqVO) {
-        applicationAccessService.requireTaskManage(taskReqVO.getTaskId());
-        applicationAccessService.requireTaskCreate(taskReqVO.getProjectId());
+        applicationAccessService.requireTaskEdit(taskReqVO.getTaskId());
         projectTaskService.edit(taskReqVO);
         return AjaxResult.success();
     }
@@ -180,11 +178,7 @@ public class ProjectTaskController {
     @PreAuthorize("@ss.hasPermi('project:task:edit')")
     @PostMapping("/task/transition")
     public AjaxResult transition(@RequestBody OpsStatusTransitionVO transitionVO) {
-        if (OpsWorkOrderStatusEnum.CLOSED.getStatus().equals(transitionVO.getTargetStatus())) {
-            applicationAccessService.requireTaskVerify(transitionVO.getTaskId());
-        } else {
-            applicationAccessService.requireTaskManage(transitionVO.getTaskId());
-        }
+        applicationAccessService.requireTaskTransition(transitionVO.getTaskId(), transitionVO.getTargetStatus());
         projectTaskService.transitionOpsStatus(transitionVO);
         return AjaxResult.success();
     }

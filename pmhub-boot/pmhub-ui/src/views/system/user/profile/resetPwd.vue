@@ -28,6 +28,13 @@ export default {
         callback();
       }
     };
+    const strongPassword = (rule, value, callback) => {
+      if (/\s/.test(value || "") || !/[A-Za-z]/.test(value || "") || !/\d/.test(value || "")) {
+        callback(new Error("密码必须同时包含字母和数字，且不能包含空格"));
+      } else {
+        callback();
+      }
+    };
     return {
       user: {
         oldPassword: undefined,
@@ -41,7 +48,8 @@ export default {
         ],
         newPassword: [
           { required: true, message: "新密码不能为空", trigger: "blur" },
-          { min: 6, max: 20, message: "长度在 6 到 20 个字符", trigger: "blur" }
+          { min: 8, max: 64, message: "长度在 8 到 64 个字符", trigger: "blur" },
+          { validator: strongPassword, trigger: "blur" }
         ],
         confirmPassword: [
           { required: true, message: "确认密码不能为空", trigger: "blur" },
@@ -55,8 +63,14 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           updateUserPwd(this.user.oldPassword, this.user.newPassword).then(() => {
-            this.$modal.msgSuccess("修改成功");
-            this.$refs["form"].resetFields();
+            this.$alert("密码修改成功，请使用新密码重新登录。", "修改成功", {
+              confirmButtonText: "重新登录",
+              type: "success"
+            }).then(() => {
+              this.$store.dispatch("FedLogOut").then(() => {
+                this.$router.replace("/login");
+              });
+            });
           });
         }
       });

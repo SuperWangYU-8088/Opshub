@@ -9,6 +9,7 @@ import com.laigeoffer.pmhub.common.core.domain.entity.SysUser;
 import com.laigeoffer.pmhub.common.core.domain.model.LoginUser;
 import com.laigeoffer.pmhub.common.enums.BusinessType;
 import com.laigeoffer.pmhub.common.utils.SecurityUtils;
+import com.laigeoffer.pmhub.common.utils.PasswordPolicy;
 import com.laigeoffer.pmhub.common.utils.StringUtils;
 import com.laigeoffer.pmhub.common.utils.file.FileUploadUtils;
 import com.laigeoffer.pmhub.common.utils.file.MimeTypeUtils;
@@ -93,11 +94,10 @@ public class SysProfileController extends BaseController {
         if (SecurityUtils.matchesPassword(newPassword, password)) {
             return error("新密码不能与旧密码相同");
         }
+        PasswordPolicy.validate(userName, newPassword);
         if (userService.resetUserPwd(userName, SecurityUtils.encryptPassword(newPassword)) > 0) {
-            // 更新缓存用户密码
-            loginUser.getUser().setPassword(SecurityUtils.encryptPassword(newPassword));
-            tokenService.setLoginUser(loginUser);
-            return success();
+            tokenService.deleteUserTokens(loginUser.getUserId());
+            return success("密码修改成功，请重新登录");
         }
         return error("修改密码异常，请联系管理员");
     }

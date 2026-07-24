@@ -1,6 +1,10 @@
 <template>
   <div class="login">
     <div class="layer" />
+    <button data-testid="back-home" class="home-link" type="button" @click="$router.push('/')">
+      <i class="el-icon-back" />
+      <span>返回首页</span>
+    </button>
     <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
       <h3 class="title">OpsHub 运维协作平台</h3>
       <el-form-item prop="username">
@@ -33,7 +37,7 @@
           <img :src="codeUrl" @click="getCode" class="login-code-img" />
         </div>
       </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin: 0px 0px 25px 0px">记住密码</el-checkbox>
+      <el-checkbox v-model="loginForm.rememberMe" style="margin: 0px 0px 25px 0px">记住账号</el-checkbox>
       <el-form-item style="width: 100%">
         <el-button
           :loading="loading"
@@ -60,7 +64,6 @@
 <script>
 import { getCodeImg } from "@/api/login"
 import Cookies from "js-cookie"
-import { encrypt, decrypt } from "@/utils/jsencrypt"
 
 export default {
   name: "Login",
@@ -118,11 +121,10 @@ export default {
     },
     getCookie() {
       const username = Cookies.get("username")
-      const password = Cookies.get("password")
       const rememberMe = Cookies.get("rememberMe")
       this.loginForm = {
         username: username === undefined ? this.loginForm.username : username,
-        password: password === undefined ? this.loginForm.password : decrypt(password),
+        password: "",
         rememberMe: rememberMe === undefined ? false : Boolean(rememberMe),
       }
     },
@@ -132,17 +134,16 @@ export default {
           this.loading = true
           if (this.loginForm.rememberMe) {
             Cookies.set("username", this.loginForm.username, { expires: 30 })
-            Cookies.set("password", encrypt(this.loginForm.password), { expires: 30 })
             Cookies.set("rememberMe", this.loginForm.rememberMe, { expires: 30 })
           } else {
             Cookies.remove("username")
-            Cookies.remove("password")
             Cookies.remove("rememberMe")
           }
+          Cookies.remove("password")
           this.$store
             .dispatch("Login", this.loginForm)
             .then(() => {
-              this.$router.push({ path: this.redirect || "/" }).catch(() => {})
+              this.$router.push({ path: this.redirect || "/index" }).catch(() => {})
             })
             .catch(() => {
               this.loading = false
@@ -159,6 +160,23 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss">
 .login {
+  .home-link {
+    position: fixed;
+    z-index: 100;
+    top: 24px;
+    left: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 4px;
+    background: rgba(13, 24, 39, 0.35);
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
   .layer {
     position: absolute;
     top: 0;
@@ -226,6 +244,31 @@ export default {
   }
   .login-code-img {
     height: 38px;
+  }
+}
+
+@media (max-width: 600px) {
+  .login {
+    box-sizing: border-box;
+    padding: 0 16px;
+    background-position: center;
+
+    .home-link {
+      top: 16px;
+      left: 16px;
+    }
+
+    .login-form {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 400px;
+      margin-top: 28px;
+      padding: 24px 20px 4px;
+    }
+
+    .title {
+      font-size: 18px;
+    }
   }
 }
 </style>

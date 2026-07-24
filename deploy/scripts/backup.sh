@@ -15,18 +15,25 @@ BACKUP_DIR="$(cd "$BACKUP_DIR" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 STAGING_DIR="$(mktemp -d "$BACKUP_DIR/.opshub-$STAMP.XXXXXX")"
 BACKEND_STOPPED=0
+BACKEND_WAS_RUNNING=0
+BACKUP_COMPLETE=0
+LEAVE_BACKEND_STOPPED="${OPSHUB_BACKUP_LEAVE_BACKEND_STOPPED:-NO}"
 
 cleanup() {
   rm -rf -- "$STAGING_DIR"
-  if [[ "$BACKEND_STOPPED" == "1" ]]; then
+  if [[ "$BACKEND_STOPPED" == "1" && "$BACKEND_WAS_RUNNING" == "1"
+        && ( "$BACKUP_COMPLETE" != "1" || "$LEAVE_BACKEND_STOPPED" != "YES" ) ]]; then
     docker compose --env-file .env up -d backend >/dev/null || true
   fi
 }
 trap cleanup EXIT
 
 # Stop application writes for the complete snapshot so database, Redis and attachments form one recoverable batch.
-docker compose --env-file .env stop backend >/dev/null
-BACKEND_STOPPED=1
+if docker compose --env-file .env ps --status running --services | grep -qx backend; then
+  BACKEND_WAS_RUNNING=1
+  docker compose --env-file .env stop backend >/dev/null
+  BACKEND_STOPPED=1
+fi
 
 docker compose --env-file .env exec -T mysql \
   mysqldump --single-transaction --quick --routines --triggers --events \
@@ -44,9 +51,6 @@ docker run --rm \
   -v "${COMPOSE_PROJECT_NAME:-opshub}_upload_data:/source:ro" \
   -v "$STAGING_DIR:/backup" alpine:3.20 \
   tar -czf "/backup/opshub-uploads-$STAMP.tar.gz" -C /source .
-docker compose --env-file .env up -d backend >/dev/null
-BACKEND_STOPPED=0
-
 (
   cd "$STAGING_DIR"
   sha256sum "opshub-database-$STAMP.sql.gz" "opshub-redis-$STAMP.tar.gz" "opshub-uploads-$STAMP.tar.gz" \
@@ -55,6 +59,13 @@ BACKEND_STOPPED=0
 )
 
 find "$STAGING_DIR" -maxdepth 1 -type f -exec mv -t "$BACKUP_DIR" -- {} +
+BACKUP_COMPLETE=1
+
+if [[ "$BACKEND_WAS_RUNNING" == "1" && "$LEAVE_BACKEND_STOPPED" != "YES" ]]; then
+  docker compose --env-file .env up -d backend >/dev/null
+  BACKEND_STOPPED=0
+  "$SCRIPT_DIR/health-check.sh"
+fi
 
 if [[ -n "${OPSHUB_BACKUP_SYNC_TARGET:-}" ]]; then
   command -v rsync >/dev/null 2>&1 || { echo "配置了备份同步目标，但未安装 rsync。" >&2; exit 1; }

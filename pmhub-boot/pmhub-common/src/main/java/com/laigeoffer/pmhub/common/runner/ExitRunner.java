@@ -3,6 +3,7 @@ package com.laigeoffer.pmhub.common.runner;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.log.LogFactory;
+import com.laigeoffer.pmhub.common.utils.StringUtils;
 import com.laigeoffer.pmhub.common.utils.WxBotUtils;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +26,7 @@ public class ExitRunner implements DisposableBean {
         LogFactory.get().info("开始关闭，发送企微机器人通知");
         String message = String.format("PmHub系统【%s】开始关闭！ %s ",activeStr, DateUtil.now());
         // 屏蔽local
-        if (!"local".equals(activeStr)){
+        if (!"local".equals(activeStr) && StringUtils.isNotBlank(robert_url)){
             WxBotUtils.sendMessage(message,robert_url);
         }
         LogFactory.get().info(message);

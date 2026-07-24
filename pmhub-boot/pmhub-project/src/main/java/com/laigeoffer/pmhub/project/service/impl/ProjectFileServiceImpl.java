@@ -18,12 +18,15 @@ import com.laigeoffer.pmhub.project.mapper.ProjectFileMapper;
 import com.laigeoffer.pmhub.project.mapper.ProjectTaskMapper;
 import com.laigeoffer.pmhub.project.service.ProjectFileService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -103,25 +106,44 @@ public class ProjectFileServiceImpl extends ServiceImpl<ProjectFileMapper, Proje
     @Transactional(rollbackFor = Exception.class)
     public void rename(ProjectFileReqVO projectFileReqVO) {
         ProjectFile projectFile = projectFileMapper.selectById(projectFileReqVO.getProjectFileId());
-        // D:/pmhub-manage/uploadPath/project/admin/20221229/s1iqii2engq.jpg
-        String fileUrl = projectFile.getPathName();
-        // 旧的文件或目录
-        File oldName = new File(fileUrl);
-        // 新的文件或目录
-        File newName = new File(fileUrl.substring(0, fileUrl.lastIndexOf("/") + 1)
-                + projectFileReqVO.getFileName());
-        // 确保新的文件名不存在
-        if (newName.exists()) {
+        String requestedName = StringUtils.trim(projectFileReqVO.getFileName());
+        if (StringUtils.isBlank(requestedName)
+                || requestedName.contains("..")
+                || requestedName.contains("/")
+                || requestedName.contains("\\")
+                || requestedName.chars().anyMatch(value -> value < 32 || value == 127)
+                || !FileUtils.checkAllowDownload(requestedName)) {
+            throw new ServiceException("文件名不合法");
+        }
+        String oldExtension = FilenameUtils.getExtension(projectFile.getFileName());
+        String newExtension = FilenameUtils.getExtension(requestedName);
+        if (!StringUtils.equalsIgnoreCase(oldExtension, newExtension)) {
+            throw new ServiceException("重命名不能修改文件类型");
+        }
+
+        Path oldPath = new File(projectFile.getPathName()).toPath().toAbsolutePath().normalize();
+        Path parent = oldPath.getParent();
+        if (parent == null) {
+            throw new ServiceException("文件路径不合法");
+        }
+        Path newPath = parent.resolve(requestedName).normalize();
+        if (!parent.equals(newPath.getParent())) {
+            throw new ServiceException("文件路径不合法");
+        }
+        if (Files.exists(newPath)) {
             throw new ServiceException("file exists");
         }
-        if (oldName.renameTo(newName)) {
-            projectFile.setPathName(fileUrl.substring(0, fileUrl.lastIndexOf("/") + 1) + projectFileReqVO.getFileName());
-            projectFile.setFileUrl(projectFile.getFileUrl().substring(0, projectFile.getFileUrl().lastIndexOf("/") + 1) + projectFileReqVO.getFileName());
-            projectFile.setFileName(projectFileReqVO.getFileName());
-            projectFile.setUpdatedBy(SecurityUtils.getUsername());
-            projectFile.setUpdatedTime(new Date());
-            projectFileMapper.updateById(projectFile);
+        try {
+            Files.move(oldPath, newPath);
+        } catch (IOException exception) {
+            throw new ServiceException("文件重命名失败");
         }
+        projectFile.setPathName(newPath.toString());
+        projectFile.setFileUrl(projectFile.getFileUrl().substring(0, projectFile.getFileUrl().lastIndexOf("/") + 1) + requestedName);
+        projectFile.setFileName(requestedName);
+        projectFile.setUpdatedBy(SecurityUtils.getUsername());
+        projectFile.setUpdatedTime(new Date());
+        projectFileMapper.updateById(projectFile);
     }
 
     @Override
